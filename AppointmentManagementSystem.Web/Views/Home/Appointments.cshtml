@@ -1,0 +1,505 @@
+﻿@*
+    AppointmentManagementSystem.Web/Views/Home/Appointments.cshtml
+    Complete Appointment Management UI for All Users
+*@
+@{
+    ViewData["Title"] = "Appointment Management";
+    Layout = "_Layout";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="fw-bold mb-1">Appointment Management</h3>
+                        <p class="text-muted mb-0">View and manage all appointments</p>
+                    </div>
+                    @if (User.IsInRole("Citizen"))
+                    {
+                        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#bookAppointmentModal">
+                            <i class="fas fa-plus-circle me-2"></i>Book New Appointment
+                        </button>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Section -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-medium">Date Range</label>
+                        <div class="input-group">
+                            <input type="date" class="form-control" id="startDate"
+                                   value="@DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd")">
+                            <span class="input-group-text">to</span>
+                            <input type="date" class="form-control" id="endDate"
+                                   value="@DateTime.Now.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-medium">City</label>
+                        <select class="form-select" id="filterCity">
+                            <option value="">All Cities</option>
+                            <option value="Lahore">Lahore</option>
+                            <option value="Karachi">Karachi</option>
+                            <option value="Islamabad">Islamabad</option>
+                            <option value="Rawalpindi">Rawalpindi</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-medium">Status</label>
+                        <select class="form-select" id="filterStatus">
+                            <option value="">All Status</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                            <option value="Missed">Missed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-medium">Payment</label>
+                        <select class="form-select" id="filterPayment">
+                            <option value="">All</option>
+                            <option value="Paid">Paid</option>
+                            <option value="Pending">Pending</option>
+                            <option value="Failed">Failed</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button class="btn btn-primary me-2" onclick="loadAppointments()">
+                            <i class="fas fa-search me-2"></i>Apply Filters
+                        </button>
+                        <button class="btn btn-outline-secondary" onclick="resetFilters()">
+                            <i class="fas fa-redo-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointments Table -->
+<div class="row">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="appointmentsTable">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0">Appointment #</th>
+                                <th class="border-0">Candidate</th>
+                                <th class="border-0">Center</th>
+                                <th class="border-0">Date & Time</th>
+                                <th class="border-0">Status</th>
+                                <th class="border-0">Payment</th>
+                                <th class="border-0">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointmentsTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center py-5">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted" id="appointmentsTableInfo"></div>
+                    <nav>
+                        <ul class="pagination" id="appointmentsPagination"></ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointment Details Modal -->
+<div class="modal fade" id="appointmentDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-calendar-alt me-2 text-primary"></i>Appointment Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4" id="appointmentDetailsContent">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reschedule Appointment Modal -->
+<div class="modal fade" id="rescheduleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-calendar-alt me-2 text-warning"></i>Reschedule Appointment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="rescheduleForm">
+                    <input type="hidden" id="rescheduleAppointmentId">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">New Date</label>
+                        <input type="date" class="form-control" id="newDate" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">New Time</label>
+                        <select class="form-select" id="newTime" required>
+                            <option value="">Select Time</option>
+                            <option value="09:00">09:00 AM</option>
+                            <option value="10:00">10:00 AM</option>
+                            <option value="11:00">11:00 AM</option>
+                            <option value="12:00">12:00 PM</option>
+                            <option value="14:00">02:00 PM</option>
+                            <option value="15:00">03:00 PM</option>
+                            <option value="16:00">04:00 PM</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Reason for Rescheduling</label>
+                        <textarea class="form-control" id="rescheduleReason" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-warning" id="confirmRescheduleBtn">
+                    <i class="fas fa-calendar-check me-2"></i>Reschedule
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let currentAppointmentsPage = 1;
+        const pageSize = 10;
+
+        $(document).ready(function() {
+            loadAppointments();
+        });
+
+        // Load appointments
+        function loadAppointments(page = 1) {
+            currentAppointmentsPage = page;
+
+            const params = {
+                page: page,
+                pageSize: pageSize,
+                startDate: $('#startDate').val(),
+                endDate: $('#endDate').val(),
+                city: $('#filterCity').val(),
+                status: $('#filterStatus').val(),
+                paymentStatus: $('#filterPayment').val()
+            };
+
+            $.ajax({
+                url: '@Url.Action("GetAppointments", "Home")',
+                type: 'GET',
+                data: params,
+                success: function(response) {
+                    if (response.success) {
+                        renderAppointments(response.data);
+                        renderAppointmentsPagination(response.totalPages, response.currentPage);
+                        $('#appointmentsTableInfo').text(`Showing ${response.data.length} of ${response.totalCount} appointments`);
+                    }
+                }
+            });
+        }
+
+        // Render appointments
+        function renderAppointments(appointments) {
+            if (!appointments || appointments.length === 0) {
+                $('#appointmentsTableBody').html(`
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                            <h6 class="text-muted">No appointments found</h6>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+
+            let html = '';
+
+            appointments.forEach(app => {
+                const statusClass = getStatusClass(app.status);
+                const paymentClass = app.paymentStatus === 'Paid' ? 'success' :
+                                    app.paymentStatus === 'Pending' ? 'warning' : 'danger';
+
+                html += `
+                    <tr>
+                        <td>
+                            <span class="fw-medium">#${app.appointmentNumber}</span>
+                        </td>
+                        <td>
+                            <div>${app.userName}</div>
+                            <small class="text-muted">${app.userCNIC}</small>
+                        </td>
+                        <td>
+                            <div>${app.trainingCenterName}</div>
+                            <small class="text-muted">${app.trainingCenterCity}</small>
+                        </td>
+                        <td>
+                            <div>${new Date(app.appointmentDate).toLocaleDateString()}</div>
+                            <small class="text-muted">${app.appointmentTime}</small>
+                        </td>
+                        <td>
+                            <span class="badge bg-${statusClass}">${app.status}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-${paymentClass}">${app.paymentStatus}</span>
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-info" onclick="viewAppointment('${app.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                @if (User.IsInRole("SuperAdmin"))
+                                {
+                                        <button class="btn btn-sm btn-outline-warning" onclick="showRescheduleModal('${app.id}')">
+                                            <i class="fas fa-calendar-alt"></i>
+                                        </button>
+                                }
+                                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Ministry"))
+                                {
+                                        <button class="btn btn-sm btn-outline-danger" onclick="cancelAppointmentAdmin('${app.id}')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                }
+                                ${app.hasCertificate ?
+                                    `<button class="btn btn-sm btn-outline-success" onclick="downloadCertificate('${app.id}')">
+                                        <i class="fas fa-download"></i>
+                                    </button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            $('#appointmentsTableBody').html(html);
+        }
+
+        // Render pagination
+        function renderAppointmentsPagination(totalPages, currentPage) {
+            let html = '';
+
+            html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="loadAppointments(${currentPage - 1})">Previous</a>
+                     </li>`;
+
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="loadAppointments(${i})">${i}</a>
+                         </li>`;
+            }
+
+            html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="loadAppointments(${currentPage + 1})">Next</a>
+                     </li>`;
+
+            $('#appointmentsPagination').html(html);
+        }
+
+        // View appointment details
+        function viewAppointment(appointmentId) {
+            $.ajax({
+                url: '@Url.Action("GetAppointmentDetails", "Home")/' + appointmentId,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const app = response.data;
+
+                        const statusClass = getStatusClass(app.status);
+                        const paymentClass = app.paymentStatus === 'Paid' ? 'success' :
+                                            app.paymentStatus === 'Pending' ? 'warning' : 'danger';
+
+                        $('#appointmentDetailsContent').html(`
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="fw-bold mb-3">Appointment Information</h6>
+                                    <p><strong>Appointment #:</strong> ${app.appointmentNumber}</p>
+                                    <p><strong>Date:</strong> ${new Date(app.appointmentDate).toLocaleDateString()}</p>
+                                    <p><strong>Time:</strong> ${app.appointmentTime}</p>
+                                    <p><strong>Status:</strong> <span class="badge bg-${statusClass}">${app.status}</span></p>
+                                    <p><strong>Type:</strong> ${app.isRetake ? 'Retake' : 'First Time'}</p>
+                                    <p><strong>Created:</strong> ${new Date(app.createdAt).toLocaleString()}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="fw-bold mb-3">Candidate Information</h6>
+                                    <p><strong>Name:</strong> ${app.userName}</p>
+                                    <p><strong>CNIC:</strong> ${app.userCNIC}</p>
+                                    <p><strong>Phone:</strong> ${app.userPhone || 'N/A'}</p>
+                                    <p><strong>Email:</strong> ${app.userEmail || 'N/A'}</p>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h6 class="fw-bold mb-3">Training Center</h6>
+                                    <p><strong>Name:</strong> ${app.trainingCenterName}</p>
+                                    <p><strong>City:</strong> ${app.trainingCenterCity}</p>
+                                    <p><strong>Address:</strong> ${app.trainingCenterAddress || 'N/A'}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <h6 class="fw-bold mb-3">Payment Information</h6>
+                                    <p><strong>Amount:</strong> PKR ${app.amount?.toLocaleString() || '0'}</p>
+                                    <p><strong>Payment Status:</strong> <span class="badge bg-${paymentClass}">${app.paymentStatus}</span></p>
+                                    <p><strong>Payment Method:</strong> ${app.paymentMethod || 'N/A'}</p>
+                                    <p><strong>Transaction ID:</strong> ${app.transactionId || 'N/A'}</p>
+                                    <p><strong>Payment Date:</strong> ${app.paymentDate ? new Date(app.paymentDate).toLocaleString() : 'N/A'}</p>
+                                </div>
+                            </div>
+                            ${app.holdExpiry ? `
+                                <div class="alert alert-warning mt-3">
+                                    <i class="fas fa-clock me-2"></i>
+                                    Slot held until: ${new Date(app.holdExpiry).toLocaleString()}
+                                </div>
+                            ` : ''}
+                        `);
+
+                        new bootstrap.Modal(document.getElementById('appointmentDetailsModal')).show();
+                    }
+                }
+            });
+        }
+
+        // Show reschedule modal
+        function showRescheduleModal(appointmentId) {
+            $('#rescheduleAppointmentId').val(appointmentId);
+            $('#rescheduleForm')[0].reset();
+
+            // Set min date to tomorrow
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            $('#newDate').attr('min', tomorrow.toISOString().split('T')[0]);
+
+            new bootstrap.Modal(document.getElementById('rescheduleModal')).show();
+        }
+
+        // Confirm reschedule
+        $('#confirmRescheduleBtn').click(function() {
+            const appointmentId = $('#rescheduleAppointmentId').val();
+            const newDate = $('#newDate').val();
+            const newTime = $('#newTime').val();
+            const reason = $('#rescheduleReason').val();
+
+            if (!newDate || !newTime) {
+                Swal.fire('Error', 'Please select new date and time', 'error');
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("RescheduleAppointment", "Home")',
+                type: 'POST',
+                data: {
+                    appointmentId: appointmentId,
+                    newDate: newDate,
+                    newTime: newTime,
+                    reason: reason
+                },
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Rescheduled!',
+                            text: 'Appointment has been rescheduled successfully.',
+                            icon: 'success',
+                            timer: 2000
+                        });
+                        $('#rescheduleModal').modal('hide');
+                        loadAppointments(currentAppointmentsPage);
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                }
+            });
+        });
+
+        // Cancel appointment (admin)
+        function cancelAppointmentAdmin(appointmentId) {
+            Swal.fire({
+                title: 'Cancel Appointment?',
+                text: 'Are you sure you want to cancel this appointment?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: 'Yes, cancel it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("CancelAppointmentAdmin", "Home")/' + appointmentId,
+                        type: 'POST',
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Cancelled!',
+                                    text: 'Appointment has been cancelled.',
+                                    icon: 'success',
+                                    timer: 2000
+                                });
+                                loadAppointments(currentAppointmentsPage);
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // Download certificate
+        function downloadCertificate(appointmentId) {
+            window.open('@Url.Action("DownloadAppointmentCertificate", "Home")/' + appointmentId, '_blank');
+        }
+
+        // Reset filters
+        function resetFilters() {
+            $('#startDate').val('@DateTime.Now.AddDays(-30).ToString("yyyy-MM-dd")');
+            $('#endDate').val('@DateTime.Now.ToString("yyyy-MM-dd")');
+            $('#filterCity').val('');
+            $('#filterStatus').val('');
+            $('#filterPayment').val('');
+            loadAppointments(1);
+        }
+
+        // Helper function for status class
+        function getStatusClass(status) {
+            const classes = {
+                'Confirmed': 'success',
+                'Completed': 'success',
+                'Pending': 'warning',
+                'Booked': 'info',
+                'Cancelled': 'danger',
+                'Missed': 'secondary',
+                'NoShow': 'dark'
+            };
+            return classes[status] || 'secondary';
+        }
+    </script>
+}

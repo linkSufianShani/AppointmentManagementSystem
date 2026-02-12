@@ -1,0 +1,1269 @@
+﻿@*
+    AppointmentManagementSystem.Web/Views/Home/Dashboard.cshtml
+    Fully Dynamic Citizen Dashboard with Real Data
+*@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "My Dashboard - Appointment Management System";
+    Layout = "_Layout";
+}
+
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius: 1rem; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+            <div class="card-body p-4 text-white">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-user-circle fa-3x me-3"></i>
+                            <div>
+                                <h2 class="fw-bold mb-1">Welcome, @Model.UserName!</h2>
+                                <p class="mb-0 opacity-75">
+                                    <i class="fas fa-id-card me-2"></i>@(Model.Appointments?.FirstOrDefault()?.UserCNIC ?? "Citizen")
+                                </p>
+                            </div>
+                        </div>
+                        <p class="mt-3 mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>@DateTime.Now.ToString("dddd, MMMM dd, yyyy")
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <button class="btn btn-light btn-lg" data-bs-toggle="modal" data-bs-target="#bookAppointmentModal">
+                            <i class="fas fa-plus-circle me-2"></i>Book New Appointment
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-primary">Total Appointments</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-primary">
+                            @(Model.DashboardStats?.FirstOrDefault(s => s.Title == "Total Appointments")?.Value ?? "0")
+                        </h2>
+                    </div>
+                    <div class="icon-shape bg-primary bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-calendar fa-2x text-primary"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-success">
+                        <i class="fas fa-check-circle me-1"></i>@(Model.DashboardStats?.FirstOrDefault(s => s.Title == "Completed")?.Value ?? "0") completed
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-warning">Pending</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-warning">
+                            @(Model.DashboardStats?.FirstOrDefault(s => s.Title == "Pending")?.Value ?? "0")
+                        </h2>
+                    </div>
+                    <div class="icon-shape bg-warning bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-warning">
+                        <i class="fas fa-hourglass-half me-1"></i>Awaiting confirmation
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-success">Training Progress</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-success">
+                            @(Model.DashboardStats?.FirstOrDefault(s => s.Title == "Training Progress")?.Value ?? "0")%
+                        </h2>
+                    </div>
+                    <div class="icon-shape bg-success bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-graduation-cap fa-2x text-success"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar bg-success" style="width: @(Model.DashboardStats?.FirstOrDefault(s => s.Title == "Training Progress")?.Value ?? "0")%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-info">Certificates</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-info">
+                            @(Model.DashboardStats?.FirstOrDefault(s => s.Title == "Certificates")?.Value ?? "0")
+                        </h2>
+                    </div>
+                    <div class="icon-shape bg-info bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-certificate fa-2x text-info"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-info">
+                        <i class="fas fa-download me-1"></i>Ready to download
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Next Appointment & Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-calendar-alt me-2 text-primary"></i>Upcoming Appointment
+                </h5>
+            </div>
+            <div class="card-body">
+                @{
+                    var nextAppointment = Model.Appointments?.FirstOrDefault(a => 
+                        a.Status == "Confirmed" || a.Status == "Booked" || a.Status == "Pending");
+                }
+                
+                @if (nextAppointment != null)
+                {
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="appointment-date bg-primary bg-opacity-10 p-3 rounded-3 me-3">
+                                    <div class="text-center">
+                                        <div class="display-6 fw-bold text-primary">@nextAppointment.AppointmentDate.ToString("dd")</div>
+                                        <div class="small text-uppercase text-primary">@nextAppointment.AppointmentDate.ToString("MMM")</div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 class="fw-bold mb-1">@nextAppointment.TrainingCenterName</h4>
+                                    <p class="text-muted mb-1">
+                                        <i class="fas fa-map-marker-alt me-1"></i>@nextAppointment.TrainingCenterCity
+                                    </p>
+                                    <p class="text-muted mb-0">
+                                        <i class="fas fa-clock me-1"></i>@nextAppointment.AppointmentTime.ToString(@"hh\:mm")
+                                                                                </p>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <span class="badge bg-@(nextAppointment.Status == "Confirmed" ? "success" : nextAppointment.Status == "Pending" ? "warning" : "info") me-2">
+                                        @nextAppointment.Status
+                                    </span>
+                                    <span class="badge bg-@(nextAppointment.PaymentStatus == "Paid" ? "success" : "warning")">
+                                        Payment: @nextAppointment.PaymentStatus
+                                    </span>
+                                </div>
+                                <div class="mt-3">
+                                    <p class="fw-bold mb-1">Appointment #: @nextAppointment.AppointmentNumber</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                @if (nextAppointment.PaymentStatus == "Pending")
+                                {
+                                    <button class="btn btn-success mb-2" onclick="processPayment('@nextAppointment.Id')">
+                                        <i class="fas fa-credit-card me-2"></i>Pay Now
+                                    </button>
+                                }
+                                @if (nextAppointment.Status == "Pending" || nextAppointment.Status == "Booked" || nextAppointment.Status == "Confirmed")
+                                {
+                                    <button class="btn btn-outline-danger" onclick="cancelAppointment('@nextAppointment.Id')">
+                                        <i class="fas fa-times me-2"></i>Cancel
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-calendar-times fa-4x text-muted mb-3"></i>
+                        <h6 class="text-muted">No upcoming appointments</h6>
+                        <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#bookAppointmentModal">
+                            <i class="fas fa-plus-circle me-2"></i>Book Your First Appointment
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+
+    <div class="col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-3">
+                    <button class="btn btn-outline-primary p-3 text-start" onclick="uploadDocument()">
+                        <i class="fas fa-cloud-upload-alt fa-lg me-3"></i>
+                        <span class="fw-medium">Upload CNIC</span>
+                        <small class="d-block text-muted mt-1">Upload your CNIC for verification</small>
+                    </button>
+                    
+                    <button class="btn btn-outline-success p-3 text-start" onclick="startTraining()">
+                        <i class="fas fa-play-circle fa-lg me-3"></i>
+                        <span class="fw-medium">Continue Training</span>
+                        <small class="d-block text-muted mt-1">Resume your training modules</small>
+                    </button>
+                    
+                    <button class="btn btn-outline-info p-3 text-start" onclick="viewCertificates()">
+                        <i class="fas fa-certificate fa-lg me-3"></i>
+                        <span class="fw-medium">View Certificates</span>
+                        <small class="d-block text-muted mt-1">Access your earned certificates</small>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Appointments History & Training Progress -->
+<div class="row g-4">
+    <div class="col-xl-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-history me-2 text-info"></i>Appointment History
+                </h5>
+                <a href="@Url.Action("Appointments", "Home")" class="btn btn-sm btn-outline-info">
+                    View All <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                @if (Model.Appointments != null && Model.Appointments.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="border-0">Date & Time</th>
+                                    <th class="border-0">Center</th>
+                                    <th class="border-0">Status</th>
+                                    <th class="border-0">Payment</th>
+                                    <th class="border-0">Certificate</th>
+                                    <th class="border-0">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var app in Model.Appointments.OrderByDescending(a => a.AppointmentDate).Take(5))
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-medium">@app.AppointmentDate.ToString("dd MMM yyyy")</div>
+                                            <small class="text-muted">@app.AppointmentTime.ToString(@"hh\:mm")</small>
+                                        </td>
+                                        <td>
+                                            <div>@app.TrainingCenterName</div>
+                                            <small class="text-muted">@app.TrainingCenterCity</small>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-@app.Status">@app.Status</span>
+                                            @* <span class="badge bg-@GetStatusBadge(app.Status)">@app.Status</span> *@
+                                        </td>
+                                        <td>
+                                            @if (app.PaymentStatus == "Paid")
+                                            {
+                                                <span class="text-success">
+                                                    <i class="fas fa-check-circle me-1"></i>Paid
+                                                </span>
+                                            }
+                                            else if (app.PaymentStatus == "Pending")
+                                            {
+                                                <span class="text-warning">
+                                                    <i class="fas fa-clock me-1"></i>Pending
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-danger">@app.PaymentStatus</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            @if (app.HasCertificate)
+                                            {
+                                                <i class="fas fa-check-circle text-success"></i>
+                                            }
+                                            else
+                                            {
+                                                <i class="fas fa-times-circle text-muted"></i>
+                                            }
+                                        </td>
+                                        <td>
+                                            <div class="btn-group">
+                                                <button class="btn btn-sm btn-outline-primary" onclick="viewAppointment('@app.Id')">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                                @if (app.HasCertificate)
+                                                {
+                                                    <button class="btn btn-sm btn-outline-success" onclick="downloadCertificate('@app.Id')">
+                                                        <i class="fas fa-download"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-4">
+                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No appointment history found</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-tasks me-2 text-success"></i>Training Progress
+                </h5>
+            </div>
+            <div class="card-body">
+                <div id="trainingProgressContainer">
+                    <!-- Loaded via AJAX -->
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Book Appointment Modal -->
+<div class="modal fade" id="bookAppointmentModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-calendar-plus me-2 text-primary"></i>Book New Appointment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="bookAppointmentForm">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">CNIC</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-id-card"></i></span>
+                                <input type="text" class="form-control" id="cnic" 
+                                       value="@(Model.Appointments?.FirstOrDefault()?.UserCNIC ?? "")" 
+                                       placeholder="12345-1234567-1" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">City</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-city"></i></span>
+                                <select class="form-select" id="city" required>
+                                    <option value="">Select City</option>
+                                    @foreach (var city in Model.AvailableCities ?? new List<string>())
+                                    {
+                                        <option value="@city">@city</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Preferred Date</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light"><i class="fas fa-calendar"></i></span>
+                                <input type="date" class="form-control" id="preferredDate" 
+                                       min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")"
+                                       max="@DateTime.Now.AddMonths(2).ToString("yyyy-MM-dd")" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Appointment Type</label>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="isRetake">
+                                <label class="form-check-label" for="isRetake">
+                                    This is a retake appointment (50% fee applies)
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="availableSlotsContainer" class="mb-3 d-none">
+                        <label class="form-label fw-medium">Available Time Slots</label>
+                        <div class="row g-2" id="availableSlotsList">
+                            <!-- Loaded via AJAX -->
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <div class="d-flex">
+                            <i class="fas fa-info-circle fa-2x me-3"></i>
+                            <div>
+                                <h6 class="fw-bold mb-1">Booking Policy</h6>
+                                <p class="mb-0 small">
+                                    • You can only have one active appointment at a time<br>
+                                    • Slots are held for 20 minutes after selection<br>
+                                    • Payment must be completed within the hold time<br>
+                                    • Appointment fee: Rs. 1,000 (Retake: Rs. 500)
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="proceedToPaymentBtn" style="display: none;">
+                    <i class="fas fa-credit-card me-2"></i>Proceed to Payment
+                </button>
+                <button type="button" class="btn btn-primary" id="findSlotsBtn">
+                    <i class="fas fa-search me-2"></i>Find Available Slots
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal fade" id="paymentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-credit-card me-2 text-success"></i>Complete Payment
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <div class="text-center mb-4">
+                    <h3 class="fw-bold text-primary" id="paymentAmount">Rs. 1,000</h3>
+                    <p class="text-muted">Appointment Fee</p>
+                </div>
+                
+                <form id="paymentForm">
+                    <input type="hidden" id="paymentAppointmentId">
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Payment Method</label>
+                        <div class="row g-2">
+                            <div class="col-4">
+                                <div class="payment-method-card" onclick="selectPaymentMethod('JazzCash')">
+                                    <img src="/images/jazzcash-logo.png" alt="JazzCash" class="img-fluid">
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="payment-method-card" onclick="selectPaymentMethod('EasyPaisa')">
+                                    <img src="/images/easypaisa-logo.png" alt="EasyPaisa" class="img-fluid">
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="payment-method-card" onclick="selectPaymentMethod('Bank Transfer')">
+                                    <i class="fas fa-university fa-3x text-muted"></i>
+                                    <small class="d-block">Bank Transfer</small>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="paymentMethod" required>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Transaction ID</label>
+                        <input type="text" class="form-control" id="transactionId" 
+                               placeholder="Enter transaction ID" required>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fas fa-hourglass-half me-2"></i>
+                        Your slot is held for <strong id="holdTimer">20:00</strong> minutes
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmPaymentBtn">
+                    <i class="fas fa-check-circle me-2"></i>Confirm Payment
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Document Modal -->
+<div class="modal fade" id="uploadDocumentModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-cloud-upload-alt me-2 text-info"></i>Upload CNIC
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="uploadDocumentForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Document Type</label>
+                        <select class="form-select" id="documentType" required>
+                            <option value="CNIC">CNIC (Front & Back)</option>
+                            <option value="Passport">Passport</option>
+                            <option value="Other">Other Document</option>
+                        </select>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Upload File</label>
+                        <input type="file" class="form-control" id="documentFile" 
+                               accept=".jpg,.jpeg,.png,.pdf" required>
+                        <div class="form-text">Max file size: 5MB. Supported formats: JPG, PNG, PDF</div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="isFrontSide">
+                            <label class="form-check-label" for="isFrontSide">
+                                This is the front side of CNIC
+                            </label>
+                        </div>
+                    </div>
+                </form>
+                
+                <div id="uploadDocumentProgress" class="d-none">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="fw-medium">Uploading...</span>
+                        <span class="text-muted" id="uploadDocProgressPercent">0%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" 
+                             id="uploadDocProgressBar" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-info" id="uploadDocumentBtn">
+                    <i class="fas fa-upload me-2"></i>Upload Document
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Certificate Modal -->
+<div class="modal fade" id="viewCertificateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-certificate me-2 text-success"></i>Certificate of Completion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4" id="certificateContent">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadCertificateBtn">
+                    <i class="fas fa-download me-2"></i>Download Certificate
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        let holdTimerInterval;
+        let selectedSlotId = null;
+        let appointmentId = null;
+        
+        $(document).ready(function() {
+            // Load training progress
+            loadTrainingProgress();
+            
+            // Set minimum date for booking
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            $('#preferredDate').attr('min', tomorrow.toISOString().split('T')[0]);
+            
+            // Set maximum date (2 months from now)
+            const maxDate = new Date();
+            maxDate.setMonth(maxDate.getMonth() + 2);
+            $('#preferredDate').attr('max', maxDate.toISOString().split('T')[0]);
+            
+            // CNIC input formatting
+            $('#cnic').on('input', function() {
+                let value = $(this).val().replace(/\D/g, '');
+                if (value.length > 13) value = value.substring(0, 13);
+                
+                if (value.length > 5) {
+                    value = value.substring(0, 5) + '-' + value.substring(5);
+                }
+                if (value.length > 13) {
+                    value = value.substring(0, 13) + '-' + value.substring(13);
+                }
+                $(this).val(value);
+            });
+            
+            // Find available slots
+            $('#findSlotsBtn').click(function() {
+                const city = $('#city').val();
+                const date = $('#preferredDate').val();
+                
+                if (!city) {
+                    Swal.fire('Error', 'Please select a city', 'error');
+                    return;
+                }
+                
+                if (!date) {
+                    Swal.fire('Error', 'Please select a preferred date', 'error');
+                    return;
+                }
+                
+                $(this).prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Searching...');
+                
+                $.ajax({
+                    url: '@Url.Action("GetAvailableSlots", "Home")',
+                    type: 'GET',
+                    data: { city: city, date: date },
+                    success: function(response) {
+                        if (response.success && response.data && response.data.length > 0) {
+                            renderAvailableSlots(response.data);
+                            $('#availableSlotsContainer').removeClass('d-none');
+                            $('#findSlotsBtn').hide();
+                        } else {
+                            Swal.fire({
+                                title: 'No Slots Available',
+                                text: 'No available slots found for the selected city and date. Please try another date.',
+                                icon: 'info',
+                                confirmButtonText: 'OK'
+                            });
+                            $('#findSlotsBtn').prop('disabled', false).html('<i class="fas fa-search me-2"></i>Find Available Slots');
+                        }
+                    },
+                    error: function() {
+                        Swal.fire('Error', 'Failed to fetch available slots', 'error');
+                        $('#findSlotsBtn').prop('disabled', false).html('<i class="fas fa-search me-2"></i>Find Available Slots');
+                    }
+                });
+            });
+            
+            // Proceed to payment
+            $('#proceedToPaymentBtn').click(function() {
+                const cnic = $('#cnic').val();
+                const city = $('#city').val();
+                const date = $('#preferredDate').val();
+                const isRetake = $('#isRetake').is(':checked');
+                
+                if (!selectedSlotId) {
+                    Swal.fire('Error', 'Please select a time slot', 'error');
+                    return;
+                }
+                
+                $.ajax({
+                    url: '@Url.Action("CreateAppointment", "Home")',
+                    type: 'POST',
+                    data: {
+                        cnic: cnic,
+                        city: city,
+                        preferredDate: date,
+                        slotId: selectedSlotId,
+                        isRetake: isRetake
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            appointmentId = response.data.id;
+                            const amount = isRetake ? 500 : 1000;
+                            
+                            $('#paymentAppointmentId').val(appointmentId);
+                            $('#paymentAmount').text(`Rs. ${amount.toLocaleString()}`);
+                            $('#paymentForm')[0].reset();
+                            
+                            // Start hold timer
+                            startHoldTimer(20 * 60); // 20 minutes in seconds
+                            
+                            $('#bookAppointmentModal').modal('hide');
+                            $('#paymentModal').modal('show');
+                        } else {
+                            Swal.fire('Error', response.message, 'error');
+                        }
+                    },
+                    error: function() {
+                        Swal.fire('Error', 'Failed to create appointment', 'error');
+                    }
+                });
+            });
+        });
+        
+        // Render available slots
+        function renderAvailableSlots(slots) {
+            let html = '';
+            slots.forEach(slot => {
+                html += `
+                    <div class="col-4">
+                        <div class="slot-card ${slot.isAvailable ? 'available' : ''}" 
+                             onclick="${slot.isAvailable ? `selectSlot('${slot.slotId}')` : ''}">
+                            <div class="time">${slot.time}</div>
+                            <div class="status">${slot.isAvailable ? 'Available' : 'Booked'}</div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            $('#availableSlotsList').html(html);
+        }
+        
+        // Select slot
+        function selectSlot(slotId) {
+            $('.slot-card').removeClass('selected');
+            $(`.slot-card[onclick*="${slotId}"]`).addClass('selected');
+            selectedSlotId = slotId;
+            $('#proceedToPaymentBtn').show();
+        }
+        
+        // Select payment method
+        function selectPaymentMethod(method) {
+            $('.payment-method-card').removeClass('selected');
+            $(`.payment-method-card:contains("${method}")`).addClass('selected');
+            $('#paymentMethod').val(method);
+        }
+        
+        // Start hold timer
+        function startHoldTimer(seconds) {
+            const timerElement = document.getElementById('holdTimer');
+            let remainingSeconds = seconds;
+            
+            function updateTimer() {
+                const minutes = Math.floor(remainingSeconds / 60);
+                const secs = remainingSeconds % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+                
+                if (remainingSeconds <= 0) {
+                    clearInterval(holdTimerInterval);
+                    timerElement.textContent = '00:00';
+                    Swal.fire({
+                        title: 'Slot Expired',
+                        text: 'Your slot hold time has expired. Please book a new appointment.',
+                        icon: 'warning',
+                        confirmButtonText: 'OK'
+                    }).then(() => {
+                        $('#paymentModal').modal('hide');
+                        $('#bookAppointmentModal').modal('show');
+                    });
+                }
+                
+                remainingSeconds--;
+            }
+            
+            updateTimer();
+            holdTimerInterval = setInterval(updateTimer, 1000);
+        }
+        
+        // Confirm payment
+        $('#confirmPaymentBtn').click(function() {
+            const paymentMethod = $('#paymentMethod').val();
+            const transactionId = $('#transactionId').val();
+            
+            if (!paymentMethod) {
+                Swal.fire('Error', 'Please select a payment method', 'error');
+                return;
+            }
+            
+            if (!transactionId) {
+                Swal.fire('Error', 'Please enter transaction ID', 'error');
+                return;
+            }
+            
+            $(this).prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Processing...');
+            
+            $.ajax({
+                url: '@Url.Action("ConfirmPayment", "Home")',
+                type: 'POST',
+                data: {
+                    appointmentId: appointmentId,
+                    paymentMethod: paymentMethod,
+                    transactionId: transactionId
+                },
+                success: function(response) {
+                    if (response.success) {
+                        clearInterval(holdTimerInterval);
+                        Swal.fire({
+                            title: 'Payment Successful!',
+                            text: 'Your appointment has been confirmed.',
+                            icon: 'success',
+                            timer: 2000
+                        }).then(() => {
+                            $('#paymentModal').modal('hide');
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                        $('#confirmPaymentBtn').prop('disabled', false).html('<i class="fas fa-check-circle me-2"></i>Confirm Payment');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error', 'Failed to process payment', 'error');
+                    $('#confirmPaymentBtn').prop('disabled', false).html('<i class="fas fa-check-circle me-2"></i>Confirm Payment');
+                }
+            });
+        });
+        
+        // Load training progress
+        function loadTrainingProgress() {
+            $.ajax({
+                url: '@Url.Action("GetTrainingProgress", "Home")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success && response.data) {
+                        renderTrainingProgress(response.data);
+                    } else {
+                        $('#trainingProgressContainer').html(`
+                            <div class="text-center py-4">
+                                <i class="fas fa-graduation-cap fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No active training</p>
+                                <button class="btn btn-sm btn-outline-success mt-2" onclick="startTraining()">
+                                    Start Training
+                                </button>
+                            </div>
+                        `);
+                    }
+                }
+            });
+        }
+        
+        // Render training progress
+        function renderTrainingProgress(progress) {
+            let html = '';
+            
+            if (progress.modules && progress.modules.length > 0) {
+                html += `<div class="mb-4">`;
+                
+                $.each(progress.modules.slice(0, 4), function(index, module) {
+                    html += `
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center">
+                                <div class="module-icon bg-${module.isCompleted ? 'success' : module.isLocked ? 'secondary' : 'primary'} bg-opacity-10 p-2 rounded-circle me-3">
+                                    <i class="fas fa-${module.icon} text-${module.isCompleted ? 'success' : module.isLocked ? 'secondary' : 'primary'}"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-1 fw-bold ${module.isLocked ? 'text-muted' : ''}">${module.title}</h6>
+                                    <small class="text-muted">${module.duration} min</small>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                ${module.isCompleted ? 
+                                    `<span class="badge bg-success">Completed</span>` : 
+                                    module.isLocked ? 
+                                    `<span class="badge bg-secondary">Locked</span>` : 
+                                    `<span class="badge bg-primary">${module.progress}%</span>`}
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                html += `</div>`;
+                
+                html += `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="fw-bold">Overall Progress</span>
+                            <span class="text-success ms-2">${progress.overall}%</span>
+                        </div>
+                        <div class="progress flex-grow-1 mx-3" style="height: 8px;">
+                            <div class="progress-bar bg-success" style="width: ${progress.overall}%;"></div>
+                        </div>
+                        <span class="fw-bold">${progress.completedModules}/${progress.totalModules}</span>
+                    </div>
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-outline-success w-100" onclick="continueTraining()">
+                            <i class="fas fa-play-circle me-2"></i>Continue Training
+                        </button>
+                    </div>
+                `;
+            } else {
+                html = `
+                    <div class="text-center py-4">
+                        <i class="fas fa-graduation-cap fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No training modules available</p>
+                    </div>
+                `;
+            }
+            
+            $('#trainingProgressContainer').html(html);
+        }
+        
+        // Cancel appointment
+        function cancelAppointment(appointmentId) {
+            Swal.fire({
+                title: 'Cancel Appointment?',
+                text: 'Are you sure you want to cancel this appointment?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: 'Yes, cancel it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("CancelAppointment", "Home")/' + appointmentId,
+                        type: 'POST',
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Cancelled!',
+                                    text: 'Your appointment has been cancelled.',
+                                    icon: 'success',
+                                    timer: 2000
+                                }).then(() => {
+                                    location.reload();
+                                });
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+        
+        // Process payment
+        function processPayment(appointmentId) {
+            $.ajax({
+                url: '@Url.Action("GetAppointmentDetails", "Home")/' + appointmentId,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const app = response.data;
+                        const amount = app.isRetake ? 500 : 1000;
+                        
+                        $('#paymentAppointmentId').val(appointmentId);
+                        $('#paymentAmount').text(`Rs. ${amount.toLocaleString()}`);
+                        $('#paymentForm')[0].reset();
+                        
+                        startHoldTimer(20 * 60);
+                        
+                        $('#paymentModal').modal('show');
+                    }
+                }
+            });
+        }
+        
+        // View appointment details
+        function viewAppointment(appointmentId) {
+            $.ajax({
+                url: '@Url.Action("GetAppointmentDetails", "Home")/' + appointmentId,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const app = response.data;
+                        
+                        Swal.fire({
+                            title: 'Appointment Details',
+                            html: `
+                                <div class="text-start">
+                                    <div class="row mb-3">
+                                        <div class="col-6">
+                                            <p class="mb-1"><strong>Appointment #:</strong></p>
+                                            <p class="mb-1"><strong>Date & Time:</strong></p>
+                                            <p class="mb-1"><strong>Center:</strong></p>
+                                            <p class="mb-1"><strong>Location:</strong></p>
+                                            <p class="mb-1"><strong>Status:</strong></p>
+                                            <p class="mb-1"><strong>Payment:</strong></p>
+                                        </div>
+                                        <div class="col-6">
+                                            <p class="mb-1">${app.appointmentNumber}</p>
+                                            <p class="mb-1">${new Date(app.appointmentDate).toLocaleDateString()} at ${app.appointmentTime}</p>
+                                            <p class="mb-1">${app.trainingCenterName}</p>
+                                            <p class="mb-1">${app.trainingCenterCity}</p>
+                                            <p class="mb-1"><span class="badge bg-${getStatusBadge(app.status)}">${app.status}</span></p>
+                                            <p class="mb-1"><span class="badge bg-${app.paymentStatus === 'Paid' ? 'success' : 'warning'}">${app.paymentStatus}</span></p>
+                                        </div>
+                                    </div>
+                                    ${app.hasCertificate ? 
+                                        `<div class="alert alert-success">
+                                            <i class="fas fa-certificate me-2"></i>
+                                            Certificate available for download
+                                        </div>` : ''}
+                                </div>
+                            `,
+                            icon: 'info',
+                            confirmButtonText: 'Close',
+                            showCancelButton: app.hasCertificate,
+                            cancelButtonText: 'Download Certificate',
+                            cancelButtonColor: '#28a745'
+                        }).then((result) => {
+                            if (result.dismiss === Swal.DismissReason.cancel) {
+                                downloadCertificate(appointmentId);
+                            }
+                        });
+                    }
+                }
+            });
+        }
+        
+        // Download certificate
+        function downloadCertificate(appointmentId) {
+            $.ajax({
+                url: '@Url.Action("GetCertificate", "Home")/' + appointmentId,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const cert = response.data;
+                        
+                        $('#certificateContent').html(`
+                            <div class="text-center mb-4">
+                                <i class="fas fa-certificate fa-4x text-warning mb-3"></i>
+                                <h4 class="fw-bold">Certificate of Completion</h4>
+                                <p class="text-muted">${cert.certificateNumber}</p>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <p><strong>Issued To:</strong> ${cert.userName}</p>
+                                    <p><strong>CNIC:</strong> ${cert.userCNIC}</p>
+                                    <p><strong>Training Center:</strong> ${cert.trainingCenterName}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Issue Date:</strong> ${new Date(cert.issueDate).toLocaleDateString()}</p>
+                                    <p><strong>Expiry Date:</strong> ${cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString() : 'N/A'}</p>
+                                    <p><strong>Status:</strong> <span class="badge bg-success">Verified</span></p>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <img src="${cert.qrCodeUrl}" alt="QR Code" style="width: 150px; height: 150px;">
+                                <p class="mt-2"><small class="text-muted">Scan to verify certificate</small></p>
+                            </div>
+                        `);
+                        
+                        $('#downloadCertificateBtn').data('certificateNumber', cert.certificateNumber);
+                        $('#viewCertificateModal').modal('show');
+                    }
+                }
+            });
+        }
+        
+        // Download certificate button click
+        $('#downloadCertificateBtn').click(function() {
+            const certificateNumber = $(this).data('certificateNumber');
+            window.open('@Url.Action("DownloadCertificate", "Home")/' + certificateNumber, '_blank');
+        });
+        
+        // Upload document
+        function uploadDocument() {
+            $('#uploadDocumentForm')[0].reset();
+            $('#uploadDocumentProgress').addClass('d-none');
+            $('#uploadDocProgressBar').css('width', '0%');
+            $('#uploadDocProgressPercent').text('0%');
+            $('#uploadDocumentModal').modal('show');
+        }
+        
+        // Upload document button click
+        $('#uploadDocumentBtn').click(function() {
+            const file = $('#documentFile')[0].files[0];
+            
+            if (!file) {
+                Swal.fire('Error', 'Please select a file to upload', 'error');
+                return;
+            }
+            
+            $('#uploadDocumentProgress').removeClass('d-none');
+            $(this).prop('disabled', true);
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('documentType', $('#documentType').val());
+            formData.append('isFrontSide', $('#isFrontSide').is(':checked'));
+            
+            let progress = 0;
+            const interval = setInterval(function() {
+                progress += 10;
+                $('#uploadDocProgressBar').css('width', progress + '%');
+                $('#uploadDocProgressPercent').text(progress + '%');
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                }
+            }, 300);
+            
+            $.ajax({
+                url: '@Url.Action("UploadDocument", "Home")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    clearInterval(interval);
+                    $('#uploadDocProgressBar').css('width', '100%');
+                    $('#uploadDocProgressPercent').text('100%');
+                    
+                    setTimeout(function() {
+                        if (response.success) {
+                            Swal.fire({
+                                title: 'Uploaded!',
+                                text: 'Document uploaded successfully',
+                                icon: 'success',
+                                timer: 2000
+                            });
+                            $('#uploadDocumentModal').modal('hide');
+                        } else {
+                            Swal.fire('Error', response.message, 'error');
+                        }
+                        $('#uploadDocumentBtn').prop('disabled', false);
+                    }, 500);
+                },
+                error: function() {
+                    clearInterval(interval);
+                    $('#uploadDocumentProgress').addClass('d-none');
+                    $('#uploadDocumentBtn').prop('disabled', false);
+                    Swal.fire('Error', 'Failed to upload document', 'error');
+                }
+            });
+        });
+        
+        // Start training
+        function startTraining() {
+            window.location.href = '@Url.Action("Training", "Home")';
+        }
+        
+        // Continue training
+        function continueTraining() {
+            window.location.href = '@Url.Action("Training", "Home")';
+        }
+        
+        // View certificates
+        function viewCertificates() {
+            window.location.href = '@Url.Action("Certificates", "Home")';
+        }
+        
+        // Helper function for status badge
+        function getStatusBadge(status) {
+            const badges = {
+                'Confirmed': 'success',
+                'Completed': 'success',
+                'Pending': 'warning',
+                'Booked': 'info',
+                'Cancelled': 'danger',
+                'Missed': 'secondary',
+                'NoShow': 'dark'
+            };
+            return badges[status] || 'secondary';
+        }
+    </script>
+    
+    <style>
+        .dashboard-card {
+            transition: all 0.3s ease;
+        }
+        
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+        }
+        
+        .icon-shape {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .appointment-date {
+            width: 80px;
+            height: 80px;
+        }
+        
+        .slot-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .slot-card.available:hover {
+            border-color: #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+        
+        .slot-card.selected {
+            border-color: #007bff;
+            background-color: rgba(0, 123, 255, 0.1);
+        }
+        
+        .slot-card .time {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .slot-card .status {
+            font-size: 0.8rem;
+            color: #6c757d;
+        }
+        
+        .payment-method-card {
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .payment-method-card:hover {
+            border-color: #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+        
+        .payment-method-card.selected {
+            border-color: #28a745;
+            background-color: rgba(40, 167, 69, 0.1);
+        }
+        
+        .payment-method-card img {
+            max-width: 80px;
+            max-height: 40px;
+        }
+        
+        .module-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+}

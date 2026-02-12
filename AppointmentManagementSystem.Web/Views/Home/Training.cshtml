@@ -1,0 +1,990 @@
+﻿@using AppointmentManagementSystem.Core.DTOs
+@*
+    AppointmentManagementSystem.Web/Views/Home/Training.cshtml
+    Complete Training Module UI with Video Player and Course Progress
+*@
+@model List<TrainingModuleDto>
+@{
+    ViewData["Title"] = "Training Portal - Appointment Management System";
+    Layout = "_Layout";
+}
+
+<div class="row g-4">
+    <!-- Main Content -->
+    <div class="col-xl-9">
+        <!-- Course Header -->
+        <div class="card border-0 shadow-sm mb-4">
+            <div class="card-body p-4">
+                <div class="d-flex align-items-center mb-3">
+                    <button class="btn btn-outline-secondary me-3" onclick="goBack()">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                    <div>
+                        <h2 class="fw-bold mb-1">Training Portal</h2>
+                        <p class="text-muted mb-0">Complete your mandatory training modules to earn certification</p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-primary bg-opacity-10 p-2 rounded-circle me-2">
+                                <i class="fas fa-video text-primary"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted">Total Modules</small>
+                                <h6 class="mb-0 fw-bold" id="totalModulesCount">0</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-success bg-opacity-10 p-2 rounded-circle me-2">
+                                <i class="fas fa-check-circle text-success"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted">Completed</small>
+                                <h6 class="mb-0 fw-bold" id="completedModulesCount">0</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-info bg-opacity-10 p-2 rounded-circle me-2">
+                                <i class="fas fa-hourglass-half text-info"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted">Overall Progress</small>
+                                <h6 class="mb-0 fw-bold" id="overallProgress">0%</h6>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-warning bg-opacity-10 p-2 rounded-circle me-2">
+                                <i class="fas fa-clock text-warning"></i>
+                            </div>
+                            <div>
+                                <small class="text-muted">Time Remaining</small>
+                                <h6 class="mb-0 fw-bold" id="timeRemaining">-</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Player Section -->
+        <div class="card border-0 shadow-sm mb-4" id="videoPlayerSection" style="display: none;">
+            <div class="card-body p-0">
+                <div class="position-relative">
+                    <video id="trainingVideo" class="w-100" style="max-height: 500px; background: #000;" controls controlslist="nodownload">
+                        <source src="" type="video/mp4">
+                        Your browser does not support the video tag.
+                    </video>
+
+                    <!-- Video Overlay for No-Forward Control -->
+                    <div id="videoOverlay" class="position-absolute top-0 start-0 w-100 h-100 d-none"
+                         style="background: rgba(0,0,0,0.5); z-index: 10;">
+                        <div class="d-flex align-items-center justify-content-center h-100">
+                            <div class="text-center text-white">
+                                <i class="fas fa-ban fa-3x mb-3"></i>
+                                <h5>Cannot Skip Forward</h5>
+                                <p>Please watch the video in sequence</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold mb-0" id="currentVideoTitle"></h4>
+                        <span class="badge bg-primary" id="currentVideoDuration"></span>
+                    </div>
+                    <p class="text-muted" id="currentVideoDescription"></p>
+
+                    <div class="progress mb-3" style="height: 8px;">
+                        <div class="progress-bar bg-success" id="videoProgress" style="width: 0%;"></div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="text-muted">Watch progress: </span>
+                            <span class="fw-bold" id="watchProgress">0%</span>
+                        </div>
+                        <button class="btn btn-success" id="markCompletedBtn" onclick="markModuleCompleted()" disabled>
+                            <i class="fas fa-check-circle me-2"></i>Mark as Completed
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PDF Viewer Section -->
+        <div class="card border-0 shadow-sm mb-4" id="pdfViewerSection" style="display: none;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0" id="currentPDFTitle"></h4>
+                    <span class="badge bg-danger">PDF Document</span>
+                </div>
+                <p class="text-muted" id="currentPDFDescription"></p>
+
+                <div id="pdfViewer" style="height: 600px; background: #f8f9fa;" class="mb-3">
+                    <iframe id="pdfFrame" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted">Reading progress: </span>
+                        <span class="fw-bold" id="readingProgress">0%</span>
+                    </div>
+                    <button class="btn btn-success" id="markPDFCompletedBtn" onclick="markModuleCompleted()" disabled>
+                        <i class="fas fa-check-circle me-2"></i>Mark as Completed
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide Viewer Section -->
+        <div class="card border-0 shadow-sm mb-4" id="slideViewerSection" style="display: none;">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h4 class="fw-bold mb-0" id="currentSlideTitle"></h4>
+                    <span class="badge bg-warning">Presentation</span>
+                </div>
+                <p class="text-muted" id="currentSlideDescription"></p>
+
+                <div id="slideViewer" style="height: 500px; background: #f8f9fa;" class="mb-3">
+                    <iframe id="slideFrame" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-muted">Slide progress: </span>
+                        <span class="fw-bold" id="slideProgress">0%</span>
+                    </div>
+                    <button class="btn btn-success" id="markSlideCompletedBtn" onclick="markModuleCompleted()" disabled>
+                        <i class="fas fa-check-circle me-2"></i>Mark as Completed
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessment Section -->
+        <div class="card border-0 shadow-sm" id="assessmentSection" style="display: none;">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h4 class="fw-bold mb-0">
+                    <i class="fas fa-clipboard-check me-2 text-primary"></i>Module Assessment
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <div id="assessmentTimer" class="alert alert-warning mb-4">
+                    <i class="fas fa-clock me-2"></i>
+                    Time Remaining: <span id="timerDisplay">30:00</span>
+                </div>
+
+                <form id="assessmentForm">
+                    <div id="questionsContainer">
+                        <!-- Loaded via AJAX -->
+                    </div>
+                </form>
+
+                <div class="text-end mt-4">
+                    <button class="btn btn-primary" id="submitAssessmentBtn" onclick="submitAssessment()">
+                        <i class="fas fa-paper-plane me-2"></i>Submit Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Assessment Results Section -->
+        <div class="card border-0 shadow-sm" id="assessmentResultsSection" style="display: none;">
+            <div class="card-body p-4 text-center">
+                <div id="resultIcon" class="mb-4">
+                    <i class="fas fa-check-circle fa-5x text-success"></i>
+                </div>
+                <h3 id="resultTitle" class="fw-bold mb-3">Assessment Completed!</h3>
+                <p id="resultMessage" class="text-muted mb-4"></p>
+
+                <div class="row justify-content-center mb-4">
+                    <div class="col-md-4">
+                        <div class="bg-light p-3 rounded-3">
+                            <h5 class="fw-bold" id="resultScore">0%</h5>
+                            <small class="text-muted">Your Score</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="bg-light p-3 rounded-3">
+                            <h5 class="fw-bold" id="passingScore">70%</h5>
+                            <small class="text-muted">Passing Score</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="bg-light p-3 rounded-3">
+                            <h5 class="fw-bold" id="correctAnswers">0/0</h5>
+                            <small class="text-muted">Correct Answers</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="retakeInfo" class="alert alert-info mb-4" style="display: none;">
+                    <i class="fas fa-redo-alt me-2"></i>
+                    You have <span id="retakesLeft">3</span> retake attempts remaining.
+                </div>
+
+                <div class="d-flex justify-content-center gap-3">
+                    <button class="btn btn-outline-secondary" onclick="location.reload()">
+                        <i class="fas fa-arrow-left me-2"></i>Back to Training
+                    </button>
+                    <button class="btn btn-success" id="retakeBtn" onclick="retakeAssessment()" style="display: none;">
+                        <i class="fas fa-redo-alt me-2"></i>Retake Assessment
+                    </button>
+                    <button class="btn btn-primary" id="certificateBtn" onclick="viewCertificate()" style="display: none;">
+                        <i class="fas fa-certificate me-2"></i>View Certificate
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar - Course Curriculum -->
+    <div class="col-xl-3">
+        <div class="card border-0 shadow-sm sticky-sidebar">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="fw-bold mb-0">
+                    <i class="fas fa-list me-2 text-primary"></i>Course Curriculum
+                </h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-medium">Overall Progress</span>
+                        <span class="fw-bold" id="sidebarOverallProgress">0%</span>
+                    </div>
+                    <div class="progress" style="height: 6px;">
+                        <div class="progress-bar bg-success" id="sidebarProgressBar" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div id="modulesList">
+                    <!-- Modules will be loaded here -->
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <div class="d-grid">
+                    <button class="btn btn-outline-primary" id="takeAssessmentBtn" onclick="startAssessment()" disabled>
+                        <i class="fas fa-clipboard-check me-2"></i>Take Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Certificate Modal -->
+<div class="modal fade" id="certificateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-certificate me-2 text-success"></i>Certificate of Completion
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4 text-center" id="certificateContent">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadCertificateBtn">
+                    <i class="fas fa-download me-2"></i>Download Certificate
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Global variables
+        let currentModuleId = null;
+        let currentAppointmentId = '@ViewBag.AppointmentId';
+        let assessmentTimer;
+        let videoSeeking = false;
+        let videoTimeUpdateInterval;
+        let modules = [];
+
+        $(document).ready(function() {
+            // Load modules
+            loadModules();
+
+            // Initialize video controls
+            initializeVideoControls();
+        });
+
+        // Load modules
+        function loadModules() {
+            $.ajax({
+                url: '@Url.Action("GetTrainingModules", "Home")',
+                type: 'GET',
+                data: { appointmentId: currentAppointmentId },
+                success: function(response) {
+                    if (response.success) {
+                        modules = response.data;
+                        renderModules(modules);
+                        updateProgressStats();
+                    }
+                }
+            });
+        }
+
+        // Render modules in sidebar
+        function renderModules(modules) {
+            if (!modules || modules.length === 0) {
+                $('#modulesList').html(`
+                    <div class="text-center py-4">
+                        <i class="fas fa-video-slash fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No training modules available</p>
+                    </div>
+                `);
+                return;
+            }
+
+            let html = '<div class="modules-container">';
+
+            // Group by mandatory first
+            const mandatoryModules = modules.filter(m => m.isMandatory);
+            const optionalModules = modules.filter(m => !m.isMandatory);
+
+            if (mandatoryModules.length > 0) {
+                html += '<h6 class="fw-bold mb-3">Mandatory Modules</h6>';
+
+                mandatoryModules.forEach((module, index) => {
+                    html += renderModuleItem(module, index + 1);
+                });
+            }
+
+            if (optionalModules.length > 0) {
+                html += '<h6 class="fw-bold mt-4 mb-3">Optional Modules</h6>';
+
+                optionalModules.forEach((module, index) => {
+                    html += renderModuleItem(module, index + 1);
+                });
+            }
+
+            html += '</div>';
+            $('#modulesList').html(html);
+
+            // Update total modules count
+            $('#totalModulesCount').text(modules.length);
+            $('#completedModulesCount').text(modules.filter(m => m.isCompleted).length);
+
+            // Enable/disable assessment button
+            const allMandatoryCompleted = mandatoryModules.every(m => m.isCompleted);
+            $('#takeAssessmentBtn').prop('disabled', !allMandatoryCompleted);
+        }
+
+        // Render individual module item
+        function renderModuleItem(module, index) {
+            let icon = 'fa-video';
+            let bgColor = 'primary';
+
+            switch(module.contentType) {
+                case 'Video':
+                    icon = 'fa-video';
+                    bgColor = 'primary';
+                    break;
+                case 'PDF':
+                    icon = 'fa-file-pdf';
+                    bgColor = 'danger';
+                    break;
+                case 'Slide':
+                    icon = 'fa-file-powerpoint';
+                    bgColor = 'warning';
+                    break;
+            }
+
+            const statusIcon = module.isCompleted ? 'fa-check-circle text-success' :
+                              module.isLocked ? 'fa-lock text-secondary' :
+                              'fa-play-circle text-primary';
+
+            return `
+                <div class="module-item ${module.id === currentModuleId ? 'active' : ''}
+                          ${module.isLocked ? 'locked' : ''} mb-3 p-3 rounded-3
+                          ${!module.isLocked ? 'cursor-pointer' : ''}"
+                     onclick="${!module.isLocked ? `loadModule('${module.id}')` : ''}">
+                    <div class="d-flex align-items-center">
+                        <div class="module-icon bg-${bgColor} bg-opacity-10 p-2 rounded-circle me-3">
+                            <i class="fas ${icon} text-${bgColor}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h6 class="mb-1 fw-bold">${module.title}</h6>
+                                <i class="fas ${statusIcon}"></i>
+                            </div>
+                            <small class="text-muted">${module.durationMinutes} min</small>
+                            ${!module.isCompleted && !module.isLocked ?
+                                `<div class="progress mt-2" style="height: 4px;">
+                                    <div class="progress-bar bg-${bgColor}" style="width: ${module.progressPercentage}%;"></div>
+                                </div>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Load module content
+        function loadModule(moduleId) {
+            const module = modules.find(m => m.id === moduleId);
+            if (!module || module.isLocked) return;
+
+            currentModuleId = moduleId;
+
+            // Hide all sections
+            $('#videoPlayerSection').hide();
+            $('#pdfViewerSection').hide();
+            $('#slideViewerSection').hide();
+            $('#assessmentSection').hide();
+            $('#assessmentResultsSection').hide();
+
+            // Update active state in sidebar
+            $('.module-item').removeClass('active');
+            $(`.module-item[onclick*="${moduleId}"]`).addClass('active');
+
+            // Load content based on type
+            switch(module.contentType) {
+                case 'Video':
+                    loadVideoModule(module);
+                    break;
+                case 'PDF':
+                    loadPDFModule(module);
+                    break;
+                case 'Slide':
+                    loadSlideModule(module);
+                    break;
+            }
+
+            // Track progress
+            trackProgress(moduleId);
+        }
+
+        // Load video module
+        function loadVideoModule(module) {
+            $('#currentVideoTitle').text(module.title);
+            $('#currentVideoDescription').text(module.description);
+            $('#currentVideoDuration').text(`${module.durationMinutes} min`);
+
+            const video = $('#trainingVideo')[0];
+            video.src = module.contentUrl;
+            video.load();
+
+            $('#videoProgress').css('width', module.progressPercentage + '%');
+            $('#watchProgress').text(module.progressPercentage + '%');
+
+            $('#markCompletedBtn').prop('disabled', module.progressPercentage < 100);
+
+            $('#videoPlayerSection').show();
+        }
+
+        // Load PDF module
+        function loadPDFModule(module) {
+            $('#currentPDFTitle').text(module.title);
+            $('#currentPDFDescription').text(module.description);
+
+            $('#pdfFrame').attr('src', module.contentUrl);
+
+            $('#readingProgress').text(module.progressPercentage + '%');
+            $('#markPDFCompletedBtn').prop('disabled', module.progressPercentage < 100);
+
+            $('#pdfViewerSection').show();
+
+            // Simulate reading progress
+            setTimeout(() => {
+                if (module.progressPercentage < 100) {
+                    updateProgress(module.id, Math.min(module.progressPercentage + 10, 100));
+                }
+            }, 30000); // 30 seconds
+        }
+
+        // Load slide module
+        function loadSlideModule(module) {
+            $('#currentSlideTitle').text(module.title);
+            $('#currentSlideDescription').text(module.description);
+
+            $('#slideFrame').attr('src', module.contentUrl);
+
+            $('#slideProgress').text(module.progressPercentage + '%');
+            $('#markSlideCompletedBtn').prop('disabled', module.progressPercentage < 100);
+
+            $('#slideViewerSection').show();
+        }
+
+        // Initialize video controls with no-forward feature
+        function initializeVideoControls() {
+            const video = $('#trainingVideo')[0];
+
+            video.addEventListener('seeking', function() {
+                const module = modules.find(m => m.id === currentModuleId);
+                if (module && module.progressPercentage < 100) {
+                    // Prevent seeking forward
+                    const currentTime = video.currentTime;
+                    const maxTime = (video.duration || 0) * (module.progressPercentage / 100);
+
+                    if (currentTime > maxTime + 10) { // Allow 10 seconds buffer
+                        video.currentTime = maxTime;
+                        $('#videoOverlay').removeClass('d-none');
+                        setTimeout(() => $('#videoOverlay').addClass('d-none'), 2000);
+                    }
+                }
+            });
+
+            video.addEventListener('timeupdate', function() {
+                if (video.duration) {
+                    const progress = (video.currentTime / video.duration) * 100;
+
+                    // Update progress every 5 seconds
+                    if (!videoTimeUpdateInterval || video.currentTime % 5 < 0.1) {
+                        updateProgress(currentModuleId, progress);
+                    }
+
+                    // Auto-mark as completed when video ends
+                    if (video.ended) {
+                        updateProgress(currentModuleId, 100);
+                        $('#markCompletedBtn').prop('disabled', false);
+                    }
+
+                    // Enable mark completed button when progress >= 90%
+                    if (progress >= 90) {
+                        $('#markCompletedBtn').prop('disabled', false);
+                    }
+                }
+            });
+
+            // Disable context menu to prevent download
+            video.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+        }
+
+        // Track progress
+        function trackProgress(moduleId) {
+            $.ajax({
+                url: '@Url.Action("TrackProgress", "Home")',
+                type: 'POST',
+                data: {
+                    appointmentId: currentAppointmentId,
+                    moduleId: moduleId,
+                    action: 'start'
+                }
+            });
+        }
+
+        // Update progress
+        function updateProgress(moduleId, progress) {
+            const module = modules.find(m => m.id === moduleId);
+            if (!module || module.isCompleted || progress <= module.progressPercentage) return;
+
+            module.progressPercentage = Math.round(progress);
+
+            // Update UI
+            $(`.module-item[onclick*="${moduleId}"] .progress-bar`).css('width', progress + '%');
+
+            if (currentModuleId === moduleId) {
+                $('#videoProgress').css('width', progress + '%');
+                $('#watchProgress').text(progress + '%');
+                $('#readingProgress').text(progress + '%');
+                $('#slideProgress').text(progress + '%');
+            }
+
+            // Save to server (throttled)
+            clearTimeout(window.progressSaveTimeout);
+            window.progressSaveTimeout = setTimeout(function() {
+                $.ajax({
+                    url: '@Url.Action("UpdateProgress", "Home")',
+                    type: 'POST',
+                    data: {
+                        appointmentId: currentAppointmentId,
+                        moduleId: moduleId,
+                        progress: progress
+                    }
+                });
+            }, 2000);
+
+            updateProgressStats();
+        }
+
+        // Mark module as completed
+        function markModuleCompleted() {
+            if (!currentModuleId) return;
+
+            const module = modules.find(m => m.id === currentModuleId);
+            if (module.isCompleted) return;
+
+            Swal.fire({
+                title: 'Mark as Completed?',
+                text: 'Have you completed this module?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                confirmButtonText: 'Yes, mark completed'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("MarkModuleCompleted", "Home")',
+                        type: 'POST',
+                        data: {
+                            appointmentId: currentAppointmentId,
+                            moduleId: currentModuleId
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                module.isCompleted = true;
+                                module.progressPercentage = 100;
+
+                                // Update UI
+                                $(`.module-item[onclick*="${currentModuleId}"] .fa-play-circle`)
+                                    .removeClass('fa-play-circle text-primary')
+                                    .addClass('fa-check-circle text-success');
+
+                                $(`.module-item[onclick*="${currentModuleId}"] .progress`).remove();
+
+                                $('#markCompletedBtn').prop('disabled', true);
+                                $('#markPDFCompletedBtn').prop('disabled', true);
+                                $('#markSlideCompletedBtn').prop('disabled', true);
+
+                                updateProgressStats();
+
+                                Swal.fire({
+                                    title: 'Completed!',
+                                    text: 'Module marked as completed.',
+                                    icon: 'success',
+                                    timer: 2000
+                                });
+
+                                // Unlock next module
+                                unlockNextModule(module.orderIndex);
+                            }
+                        }
+                    });
+                }
+            });
+        }
+
+        // Unlock next module
+        function unlockNextModule(currentOrderIndex) {
+            const nextModule = modules.find(m => m.orderIndex === currentOrderIndex + 1);
+            if (nextModule) {
+                nextModule.isLocked = false;
+
+                // Update UI
+                const moduleElement = $(`.module-item[onclick*="${nextModule.id}"]`);
+                moduleElement.removeClass('locked');
+                moduleElement.find('.fa-lock')
+                    .removeClass('fa-lock text-secondary')
+                    .addClass('fa-play-circle text-primary');
+
+                // Add click handler
+                moduleElement.attr('onclick', `loadModule('${nextModule.id}')`);
+
+                // Show notification
+                Swal.fire({
+                    title: 'Module Unlocked!',
+                    text: `${nextModule.title} is now available.`,
+                    icon: 'info',
+                    timer: 3000,
+                    toast: true,
+                    position: 'top-end'
+                });
+            }
+        }
+
+        // Update progress statistics
+        function updateProgressStats() {
+            const totalModules = modules.length;
+            const completedModules = modules.filter(m => m.isCompleted).length;
+            const overallProgress = totalModules > 0 ? Math.round((completedModules / totalModules) * 100) : 0;
+
+            $('#completedModulesCount').text(completedModules);
+            $('#overallProgress').text(overallProgress + '%');
+            $('#sidebarOverallProgress').text(overallProgress + '%');
+            $('#sidebarProgressBar').css('width', overallProgress + '%');
+
+            // Check if all mandatory modules are completed
+            const mandatoryModules = modules.filter(m => m.isMandatory);
+            const allMandatoryCompleted = mandatoryModules.every(m => m.isCompleted);
+            $('#takeAssessmentBtn').prop('disabled', !allMandatoryCompleted);
+
+            if (allMandatoryCompleted) {
+                $('#takeAssessmentBtn').removeClass('btn-outline-primary').addClass('btn-primary');
+            }
+        }
+
+        // Start assessment
+        function startAssessment() {
+            // Hide video/PDF sections
+            $('#videoPlayerSection').hide();
+            $('#pdfViewerSection').hide();
+            $('#slideViewerSection').hide();
+            $('#assessmentResultsSection').hide();
+
+            // Show assessment section
+            $('#assessmentSection').show();
+
+            // Load questions
+            loadQuestions();
+
+            // Start timer (30 minutes)
+            startAssessmentTimer(30 * 60);
+        }
+
+        // Load assessment questions
+        function loadQuestions() {
+            $.ajax({
+                url: '@Url.Action("GetAssessmentQuestions", "Home")',
+                type: 'GET',
+                data: { count: 10 },
+                success: function(response) {
+                    if (response.success) {
+                        renderQuestions(response.data);
+                    }
+                }
+            });
+        }
+
+        // Render questions
+        function renderQuestions(questions) {
+            let html = '';
+
+            questions.forEach((q, index) => {
+                html += `
+                    <div class="question-item mb-4 p-3 bg-light rounded-3">
+                        <h6 class="fw-bold mb-3">Question ${index + 1}: ${q.questionText}</h6>
+                        <div class="options ms-3">
+                `;
+
+                q.options.forEach((option, optIndex) => {
+                    html += `
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio"
+                                   name="question_${q.id}" id="q_${q.id}_opt_${optIndex}"
+                                   value="${optIndex}" required>
+                            <label class="form-check-label" for="q_${q.id}_opt_${optIndex}">
+                                ${String.fromCharCode(65 + optIndex)}. ${option}
+                            </label>
+                        </div>
+                    `;
+                });
+
+                html += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            $('#questionsContainer').html(html);
+        }
+
+        // Start assessment timer
+        function startAssessmentTimer(seconds) {
+            const timerElement = document.getElementById('timerDisplay');
+            let remainingSeconds = seconds;
+
+            function updateTimer() {
+                const minutes = Math.floor(remainingSeconds / 60);
+                const secs = remainingSeconds % 60;
+                timerElement.textContent = `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+                if (remainingSeconds <= 0) {
+                    clearInterval(assessmentTimer);
+                    alert('Time is up! Submitting your assessment...');
+                    submitAssessment();
+                }
+
+                remainingSeconds--;
+            }
+
+            updateTimer();
+            assessmentTimer = setInterval(updateTimer, 1000);
+        }
+
+        // Submit assessment
+        function submitAssessment() {
+            clearInterval(assessmentTimer);
+
+            // Collect answers
+            const answers = [];
+            $('.question-item').each(function() {
+                const questionId = $(this).find('input[type="radio"]').attr('name').replace('question_', '');
+                const selectedOption = $(this).find('input[type="radio"]:checked').val();
+
+                if (selectedOption !== undefined) {
+                    answers.push({
+                        questionId: questionId,
+                        selectedOption: selectedOption
+                    });
+                }
+            });
+
+            if (answers.length === 0) {
+                Swal.fire('Error', 'Please answer at least one question', 'error');
+                return;
+            }
+
+            $.ajax({
+                url: '@Url.Action("SubmitAssessment", "Home")',
+                type: 'POST',
+                data: {
+                    appointmentId: currentAppointmentId,
+                    answers: answers,
+                    timeTakenMinutes: 30 - Math.floor($('#timerDisplay').text().split(':')[0])
+                },
+                success: function(response) {
+                    if (response.success) {
+                        showAssessmentResults(response.data);
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                }
+            });
+        }
+
+        // Show assessment results
+        function showAssessmentResults(result) {
+            $('#assessmentSection').hide();
+
+            // Update result display
+            $('#resultScore').text(result.score + '%');
+            $('#correctAnswers').text(`${result.correctAnswers}/${result.totalQuestions}`);
+
+            if (result.passed) {
+                $('#resultIcon').html('<i class="fas fa-check-circle fa-5x text-success"></i>');
+                $('#resultTitle').text('Congratulations! You Passed!');
+                $('#resultMessage').text('You have successfully completed the assessment. Your certificate is now available.');
+                $('#certificateBtn').show();
+                $('#retakeBtn').hide();
+            } else {
+                $('#resultIcon').html('<i class="fas fa-times-circle fa-5x text-danger"></i>');
+                $('#resultTitle').text('Assessment Not Passed');
+                $('#resultMessage').text(`You scored ${result.score}%. You need 70% to pass.`);
+
+                if (result.canRetake) {
+                    $('#retakesLeft').text(result.retakesLeft);
+                    $('#retakeInfo').show();
+                    $('#retakeBtn').show();
+                }
+                $('#certificateBtn').hide();
+            }
+
+            $('#assessmentResultsSection').show();
+        }
+
+        // Retake assessment
+        function retakeAssessment() {
+            $('#assessmentResultsSection').hide();
+            startAssessment();
+        }
+
+        // View certificate
+        function viewCertificate() {
+            $.ajax({
+                url: '@Url.Action("GetCertificate", "Home")/' + currentAppointmentId,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const cert = response.data;
+
+                        $('#certificateContent').html(`
+                            <div class="text-center mb-4">
+                                <i class="fas fa-certificate fa-4x text-warning mb-3"></i>
+                                <h4 class="fw-bold">Certificate of Completion</h4>
+                                <p class="text-muted">${cert.certificateNumber}</p>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <p><strong>Issued To:</strong> ${cert.userName}</p>
+                                    <p><strong>CNIC:</strong> ${cert.userCNIC}</p>
+                                    <p><strong>Training Center:</strong> ${cert.trainingCenterName}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Issue Date:</strong> ${new Date(cert.issueDate).toLocaleDateString()}</p>
+                                    <p><strong>Expiry Date:</strong> ${cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString() : 'N/A'}</p>
+                                    <p><strong>Status:</strong> <span class="badge bg-success">Verified</span></p>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <img src="${cert.qrCodeUrl}" alt="QR Code" style="width: 150px; height: 150px;">
+                                <p class="mt-2"><small class="text-muted">Scan to verify certificate</small></p>
+                            </div>
+                        `);
+
+                        $('#downloadCertificateBtn').data('certificateNumber', cert.certificateNumber);
+                        $('#certificateModal').modal('show');
+                    }
+                }
+            });
+        }
+
+        // Download certificate
+        $('#downloadCertificateBtn').click(function() {
+            const certificateNumber = $(this).data('certificateNumber');
+            window.open('@Url.Action("DownloadCertificate", "Home")/' + certificateNumber, '_blank');
+        });
+
+        // Go back
+        function goBack() {
+            window.history.back();
+        }
+    </script>
+
+    <style>
+        .sticky-sidebar {
+            position: sticky;
+            top: 20px;
+        }
+
+        .module-item {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+            .module-item:hover:not(.locked) {
+                background-color: rgba(13, 110, 253, 0.05);
+                border-color: rgba(13, 110, 253, 0.2);
+            }
+
+            .module-item.active {
+                background-color: rgba(13, 110, 253, 0.1);
+                border-color: #0d6efd;
+            }
+
+            .module-item.locked {
+                opacity: 0.6;
+                cursor: not-allowed;
+                background-color: #f8f9fa;
+            }
+
+        .cursor-pointer {
+            cursor: pointer;
+        }
+
+        .module-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-item {
+            border-left: 4px solid #0d6efd;
+        }
+
+
+    </style>
+}

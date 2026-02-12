@@ -1,0 +1,1409 @@
+﻿@*
+    AppointmentManagementSystem.Web/Views/Home/CenterManagement.cshtml
+    Complete Training Center Management UI for Super Admin and Ministry
+*@
+@{
+    ViewData["Title"] = "Training Center Management";
+    Layout = "_Layout";
+}
+
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h3 class="fw-bold mb-1">Training Center Management</h3>
+                        <p class="text-muted mb-0">Manage all training centers, approvals, and performance</p>
+                    </div>
+                    <div>
+                        <button class="btn btn-primary" onclick="showCreateCenterModal()">
+                            <i class="fas fa-plus-circle me-2"></i>Add New Center
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-primary">Total Centers</span>
+                        <h2 class="fw-bold mt-2 mb-0 text-primary" id="totalCenters">0</h2>
+                    </div>
+                    <div class="bg-primary bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-building fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-success">Active Centers</span>
+                        <h2 class="fw-bold mt-2 mb-0 text-success" id="activeCenters">0</h2>
+                    </div>
+                    <div class="bg-success bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-warning">Pending Approval</span>
+                        <h2 class="fw-bold mt-2 mb-0 text-warning" id="pendingCenters">0</h2>
+                    </div>
+                    <div class="bg-warning bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-xl-3 col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-info">Total Capacity</span>
+                        <h2 class="fw-bold mt-2 mb-0 text-info" id="totalCapacity">0</h2>
+                    </div>
+                    <div class="bg-info bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-users fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="centerTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="all-centers-tab" data-bs-toggle="tab" data-bs-target="#all-centers" 
+                type="button" role="tab" aria-controls="all-centers" aria-selected="true">
+            <i class="fas fa-list me-2"></i>All Centers
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="pending-approval-tab" data-bs-toggle="tab" data-bs-target="#pending-approval" 
+                type="button" role="tab" aria-controls="pending-approval" aria-selected="false">
+            <i class="fas fa-clock me-2 text-warning"></i>Pending Approval
+            <span class="badge bg-warning ms-2" id="pendingCount">0</span>
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="performance-tab" data-bs-toggle="tab" data-bs-target="#performance" 
+                type="button" role="tab" aria-controls="performance" aria-selected="false">
+            <i class="fas fa-chart-line me-2"></i>Performance
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="holidays-tab" data-bs-toggle="tab" data-bs-target="#holidays" 
+                type="button" role="tab" aria-controls="holidays" aria-selected="false">
+            <i class="fas fa-calendar-alt me-2"></i>Holiday Management
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="centerTabsContent">
+    <!-- All Centers Tab -->
+    <div class="tab-pane fade show active" id="all-centers" role="tabpanel" aria-labelledby="all-centers-tab">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-light"><i class="fas fa-search"></i></span>
+                            <input type="text" class="form-control" id="searchCenter" 
+                                   placeholder="Search by center name, code, or city..." onkeyup="filterCenters()">
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="cityFilter" onchange="filterCenters()">
+                            <option value="">All Cities</option>
+                            <option value="Lahore">Lahore</option>
+                            <option value="Karachi">Karachi</option>
+                            <option value="Islamabad">Islamabad</option>
+                            <option value="Rawalpindi">Rawalpindi</option>
+                            <option value="Faisalabad">Faisalabad</option>
+                            <option value="Multan">Multan</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <select class="form-select" id="statusFilter" onchange="filterCenters()">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                            <option value="pending">Pending Approval</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="centersTable">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0">Center Code</th>
+                                <th class="border-0">Center Name</th>
+                                <th class="border-0">City</th>
+                                <th class="border-0">Contact</th>
+                                <th class="border-0">Capacity</th>
+                                <th class="border-0">Status</th>
+                                <th class="border-0">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="centersTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <div class="spinner-border text-primary" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <div class="text-muted" id="tableInfo">Showing 0 centers</div>
+                    <nav>
+                        <ul class="pagination" id="pagination"></ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Pending Approval Tab -->
+    <div class="tab-pane fade" id="pending-approval" role="tabpanel" aria-labelledby="pending-approval-tab">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0">Request Date</th>
+                                <th class="border-0">Center Code</th>
+                                <th class="border-0">Center Name</th>
+                                <th class="border-0">City</th>
+                                <th class="border-0">Contact</th>
+                                <th class="border-0">Capacity</th>
+                                <th class="border-0">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pendingCentersTableBody">
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <div class="spinner-border text-warning" role="status">
+                                        <span class="visually-hidden">Loading...</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Performance Tab -->
+    <div class="tab-pane fade" id="performance" role="tabpanel" aria-labelledby="performance-tab">
+        <div class="row g-4">
+            <div class="col-xl-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-chart-bar me-2 text-primary"></i>Center Performance Ranking
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="performanceChartContainer">
+                            <canvas id="performanceChart" style="height: 400px;"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-trophy me-2 text-warning"></i>Top Performers
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="topPerformersList">
+                            <!-- Loaded via AJAX -->
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-warning" role="status"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Holiday Management Tab -->
+    <div class="tab-pane fade" id="holidays" role="tabpanel" aria-labelledby="holidays-tab">
+        <div class="row g-4">
+            <div class="col-xl-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-plus-circle me-2 text-success"></i>Add Holiday
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="holidayForm">
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Holiday Date</label>
+                                <input type="date" class="form-control" id="holidayDate" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Holiday Name</label>
+                                <input type="text" class="form-control" id="holidayName" 
+                                       placeholder="e.g., Eid ul Fitr" required>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Holiday Type</label>
+                                <select class="form-select" id="holidayType" required>
+                                    <option value="Gazetted">Gazetted Holiday</option>
+                                    <option value="Emergency">Emergency</option>
+                                    <option value="HighSecurity">High Security</option>
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-medium">Description</label>
+                                <textarea class="form-control" id="holidayDescription" rows="2"></textarea>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="isRecurring">
+                                    <label class="form-check-label" for="isRecurring">
+                                        Recurring yearly
+                                    </label>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fas fa-plus-circle me-2"></i>Add Holiday
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-transparent border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0">
+                            <i class="fas fa-calendar-alt me-2 text-primary"></i>Upcoming Holidays
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div id="holidaysList">
+                            <!-- Loaded via AJAX -->
+                            <div class="text-center py-4">
+                                <div class="spinner-border text-primary" role="status"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Center Modal -->
+<div class="modal fade" id="createCenterModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-plus-circle me-2 text-primary"></i>Add New Training Center
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="createCenterForm">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Center Code</label>
+                            <input type="text" class="form-control" id="centerCode" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Center Name</label>
+                            <input type="text" class="form-control" id="centerName" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">City</label>
+                            <select class="form-select" id="centerCity" required>
+                                <option value="">Select City</option>
+                                <option value="Lahore">Lahore</option>
+                                <option value="Karachi">Karachi</option>
+                                <option value="Islamabad">Islamabad</option>
+                                <option value="Rawalpindi">Rawalpindi</option>
+                                <option value="Faisalabad">Faisalabad</option>
+                                <option value="Multan">Multan</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">Daily Capacity</label>
+                            <input type="number" class="form-control" id="centerCapacity" value="50" min="1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">Daily Quota</label>
+                            <input type="number" class="form-control" id="centerDailyQuota" value="25" min="1" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Contact Person</label>
+                            <input type="text" class="form-control" id="contactPerson">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Contact Phone</label>
+                            <input type="text" class="form-control" id="contactPhone">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Email</label>
+                        <input type="email" class="form-control" id="centerEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Address</label>
+                        <textarea class="form-control" id="centerAddress" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveCenterBtn">
+                    <i class="fas fa-save me-2"></i>Create Center
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Center Modal -->
+<div class="modal fade" id="editCenterModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-edit me-2 text-primary"></i>Edit Training Center
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="editCenterForm">
+                    <input type="hidden" id="editCenterId">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Center Code</label>
+                            <input type="text" class="form-control" id="editCenterCode" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Center Name</label>
+                            <input type="text" class="form-control" id="editCenterName" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">City</label>
+                            <select class="form-select" id="editCenterCity" required>
+                                <option value="Lahore">Lahore</option>
+                                <option value="Karachi">Karachi</option>
+                                <option value="Islamabad">Islamabad</option>
+                                <option value="Rawalpindi">Rawalpindi</option>
+                                <option value="Faisalabad">Faisalabad</option>
+                                <option value="Multan">Multan</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">Daily Capacity</label>
+                            <input type="number" class="form-control" id="editCenterCapacity" min="1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">Daily Quota</label>
+                            <input type="number" class="form-control" id="editCenterDailyQuota" min="1" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Contact Person</label>
+                            <input type="text" class="form-control" id="editContactPerson">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Contact Phone</label>
+                            <input type="text" class="form-control" id="editContactPhone">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Email</label>
+                        <input type="email" class="form-control" id="editCenterEmail">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Address</label>
+                        <textarea class="form-control" id="editCenterAddress" rows="2"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="editCenterActive">
+                            <label class="form-check-label" for="editCenterActive">
+                                Center is active
+                            </label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="updateCenterBtn">
+                    <i class="fas fa-save me-2"></i>Update Center
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Center Modal -->
+<div class="modal fade" id="viewCenterModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-building me-2 text-info"></i>Center Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4" id="viewCenterContent">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Disable Center Modal -->
+<div class="modal fade" id="disableCenterModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold text-danger">
+                    <i class="fas fa-ban me-2"></i>Disable Center
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="disableCenterForm">
+                    <input type="hidden" id="disableCenterId">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        This action will immediately cancel all future appointments for this center.
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Reason for Disabling</label>
+                        <select class="form-select" id="disableReason" required>
+                            <option value="">Select Reason</option>
+                            <option value="Complaint">Complaint Received</option>
+                            <option value="Performance">Poor Performance</option>
+                            <option value="Compliance">Compliance Issue</option>
+                            <option value="Closure">Center Closure</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Additional Comments</label>
+                        <textarea class="form-control" id="disableComments" rows="3"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDisableBtn">
+                    <i class="fas fa-ban me-2"></i>Disable Center
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Generate Slots Modal -->
+<div class="modal fade" id="generateSlotsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-calendar-plus me-2 text-success"></i>Generate Appointment Slots
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="generateSlotsForm">
+                    <input type="hidden" id="slotsCenterId">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Start Date</label>
+                        <input type="date" class="form-control" id="startDate" 
+                               min="@DateTime.Now.ToString("yyyy-MM-dd")" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">End Date</label>
+                        <input type="date" class="form-control" id="endDate" 
+                               min="@DateTime.Now.ToString("yyyy-MM-dd")" required>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Slots will be generated for working days only (Monday-Saturday). Sundays are automatically excluded.
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="generateSlotsBtn">
+                    <i class="fas fa-calendar-check me-2"></i>Generate Slots
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let currentPage = 1;
+        let pageSize = 10;
+        let totalCenters = 0;
+        let performanceChart;
+        
+        $(document).ready(function() {
+            // Load all centers
+            loadCenters();
+            
+            // Load pending centers
+            loadPendingCenters();
+            
+            // Load performance data
+            loadPerformanceData();
+            
+            // Load holidays
+            loadHolidays();
+            
+            // Initialize form submit handlers
+            $('#holidayForm').submit(function(e) {
+                e.preventDefault();
+                addHoliday();
+            });
+            
+            // Save center button click
+            $('#saveCenterBtn').click(function() {
+                createCenter();
+            });
+            
+            // Update center button click
+            $('#updateCenterBtn').click(function() {
+                updateCenter();
+            });
+            
+            // Confirm disable button click
+            $('#confirmDisableBtn').click(function() {
+                disableCenter();
+            });
+            
+            // Generate slots button click
+            $('#generateSlotsBtn').click(function() {
+                generateSlots();
+            });
+        });
+        
+        // Load all centers
+        function loadCenters(page = 1) {
+            currentPage = page;
+            
+            $.ajax({
+                url: '@Url.Action("GetAllCenters", "Home")',
+                type: 'GET',
+                data: {
+                    page: page,
+                    pageSize: pageSize,
+                    search: $('#searchCenter').val(),
+                    city: $('#cityFilter').val(),
+                    status: $('#statusFilter').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        renderCenters(response.data);
+                        updateStatistics(response.statistics);
+                        renderPagination(response.totalPages, response.currentPage);
+                    }
+                }
+            });
+        }
+        
+        // Render centers table
+        function renderCenters(centers) {
+            if (!centers || centers.length === 0) {
+                $('#centersTableBody').html(`
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No training centers found</p>
+                        </td>
+                    </tr>
+                `);
+                $('#tableInfo').text('Showing 0 centers');
+                return;
+            }
+            
+            let html = '';
+            
+            centers.forEach(center => {
+                const statusBadge = center.isApproved 
+                    ? '<span class="badge bg-success">Approved</span>' 
+                    : '<span class="badge bg-warning">Pending</span>';
+                
+                const activeBadge = center.isActive 
+                    ? '<span class="badge bg-success">Active</span>' 
+                    : '<span class="badge bg-danger">Inactive</span>';
+                
+                html += `
+                    <tr>
+                        <td><span class="fw-medium">${center.centerCode}</span></td>
+                        <td>${center.centerName}</td>
+                        <td>${center.city}</td>
+                        <td>
+                            <div>${center.contactPerson || 'N/A'}</div>
+                            <small class="text-muted">${center.contactPhone || ''}</small>
+                        </td>
+                        <td>
+                            <div>${center.currentAllocation}/${center.dailyQuota}</div>
+                            <small class="text-muted">Daily Quota</small>
+                        </td>
+                        <td>
+                            ${statusBadge} ${activeBadge}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-info" onclick="viewCenter('${center.id}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-primary" onclick="editCenter('${center.id}')">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-success" onclick="generateSlotsModal('${center.id}', '${center.centerName}')">
+                                    <i class="fas fa-calendar-plus"></i>
+                                </button>
+                                ${center.isActive ? 
+                                    `<button class="btn btn-sm btn-outline-danger" onclick="showDisableModal('${center.id}', '${center.centerName}')">
+                                        <i class="fas fa-ban"></i>
+                                    </button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            $('#centersTableBody').html(html);
+            $('#tableInfo').text(`Showing ${centers.length} centers`);
+        }
+        
+        // Update statistics cards
+        function updateStatistics(stats) {
+            $('#totalCenters').text(stats.totalCenters || 0);
+            $('#activeCenters').text(stats.activeCenters || 0);
+            $('#pendingCenters').text(stats.pendingCenters || 0);
+            $('#pendingCount').text(stats.pendingCenters || 0);
+            $('#totalCapacity').text(stats.totalCapacity || 0);
+        }
+        
+        // Render pagination
+        function renderPagination(totalPages, currentPage) {
+            let html = '';
+            
+            html += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="loadCenters(${currentPage - 1})">Previous</a>
+                     </li>`;
+            
+            for (let i = 1; i <= totalPages; i++) {
+                html += `<li class="page-item ${i === currentPage ? 'active' : ''}">
+                            <a class="page-link" href="#" onclick="loadCenters(${i})">${i}</a>
+                         </li>`;
+            }
+            
+            html += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                        <a class="page-link" href="#" onclick="loadCenters(${currentPage + 1})">Next</a>
+                     </li>`;
+            
+            $('#pagination').html(html);
+        }
+        
+        // Filter centers
+        function filterCenters() {
+            loadCenters(1);
+        }
+        
+        // Load pending centers
+        function loadPendingCenters() {
+            $.ajax({
+                url: '@Url.Action("GetPendingCenters", "Home")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success && response.data) {
+                        renderPendingCenters(response.data);
+                    }
+                }
+            });
+        }
+        
+        // Render pending centers
+        function renderPendingCenters(centers) {
+            if (!centers || centers.length === 0) {
+                $('#pendingCentersTableBody').html(`
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                            <p class="text-muted">No pending approvals</p>
+                        </td>
+                    </tr>
+                `);
+                return;
+            }
+            
+            let html = '';
+            
+            centers.forEach(center => {
+                html += `
+                    <tr>
+                        <td>${new Date(center.createdAt).toLocaleDateString()}</td>
+                        <td><span class="fw-medium">${center.centerCode}</span></td>
+                        <td>${center.centerName}</td>
+                        <td>${center.city}</td>
+                        <td>
+                            <div>${center.contactPerson || 'N/A'}</div>
+                            <small class="text-muted">${center.contactPhone || ''}</small>
+                        </td>
+                        <td>${center.dailyQuota}</td>
+                        <td>
+                            <button class="btn btn-sm btn-success me-1" onclick="approveCenter('${center.id}')">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn btn-sm btn-danger" onclick="rejectCenter('${center.id}')">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            $('#pendingCentersTableBody').html(html);
+        }
+        
+        // Load performance data
+        function loadPerformanceData() {
+            $.ajax({
+                url: '@Url.Action("GetCenterPerformance", "Home")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        initPerformanceChart(response.data);
+                        loadTopPerformers(response.data);
+                    }
+                }
+            });
+        }
+        
+        // Initialize performance chart
+        function initPerformanceChart(data) {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            if (performanceChart) {
+                performanceChart.destroy();
+            }
+            
+            const sortedData = [...data].sort((a, b) => b.successRate - a.successRate).slice(0, 10);
+            
+            performanceChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: sortedData.map(d => d.centerName),
+                    datasets: [
+                        {
+                            label: 'Success Rate (%)',
+                            data: sortedData.map(d => d.successRate),
+                            backgroundColor: 'rgba(40, 167, 69, 0.8)',
+                            borderColor: '#28a745',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Average Score',
+                            data: sortedData.map(d => d.averageScore),
+                            backgroundColor: 'rgba(23, 162, 184, 0.8)',
+                            borderColor: '#17a2b8',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Load top performers
+        function loadTopPerformers(data) {
+            const topPerformers = [...data].sort((a, b) => b.successRate - a.successRate).slice(0, 5);
+            
+            if (topPerformers.length === 0) {
+                $('#topPerformersList').html(`
+                    <div class="text-center py-4">
+                        <i class="fas fa-trophy fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No performance data available</p>
+                    </div>
+                `);
+                return;
+            }
+            
+            let html = '';
+            
+            topPerformers.forEach((performer, index) => {
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : '🥉';
+                
+                html += `
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-warning bg-opacity-10 p-2 rounded-circle me-3">
+                            <span class="fw-bold h5 mb-0">${medal}</span>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1 fw-bold">${performer.centerName}</h6>
+                            <small class="text-muted">${performer.city}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-success">${performer.successRate}%</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            $('#topPerformersList').html(html);
+        }
+        
+        // Load holidays
+        function loadHolidays() {
+            $.ajax({
+                url: '@Url.Action("GetUpcomingHolidays", "Home")',
+                type: 'GET',
+                success: function(response) {
+                    if (response.success && response.data) {
+                        renderHolidays(response.data);
+                    }
+                }
+            });
+        }
+        
+        // Render holidays
+        function renderHolidays(holidays) {
+            if (!holidays || holidays.length === 0) {
+                $('#holidaysList').html(`
+                    <div class="text-center py-4">
+                        <i class="fas fa-calendar-check fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No upcoming holidays</p>
+                    </div>
+                `);
+                return;
+            }
+            
+            let html = '<div class="list-group">';
+            
+            holidays.sort((a, b) => new Date(a.holidayDate) - new Date(b.holidayDate))
+                    .slice(0, 10)
+                    .forEach(holiday => {
+                        const holidayTypeClass = holiday.holidayType === 'Gazetted' ? 'success' : 
+                                                holiday.holidayType === 'Emergency' ? 'danger' : 'warning';
+                        
+                        html += `
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1 fw-bold">${holiday.name}</h6>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>${new Date(holiday.holidayDate).toLocaleDateString()}
+                                    </small>
+                                    ${holiday.isRecurring ? '<span class="badge bg-info ms-2">Recurring</span>' : ''}
+                                </div>
+                                <div>
+                                    <span class="badge bg-${holidayTypeClass} me-2">${holiday.holidayType}</span>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="deleteHoliday('${holiday.id}')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                    });
+            
+            html += '</div>';
+            $('#holidaysList').html(html);
+        }
+        
+        // Add holiday
+        function addHoliday() {
+            const data = {
+                holidayDate: $('#holidayDate').val(),
+                name: $('#holidayName').val(),
+                holidayType: $('#holidayType').val(),
+                description: $('#holidayDescription').val(),
+                isRecurring: $('#isRecurring').is(':checked')
+            };
+            
+            $.ajax({
+                url: '@Url.Action("AddHoliday", "Home")',
+                type: 'POST',
+                data: data,
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Added!',
+                            text: 'Holiday has been added successfully.',
+                            icon: 'success',
+                            timer: 2000
+                        });
+                        $('#holidayForm')[0].reset();
+                        loadHolidays();
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                }
+            });
+        }
+        
+        // Delete holiday
+        function deleteHoliday(holidayId) {
+            Swal.fire({
+                title: 'Delete Holiday?',
+                text: 'Are you sure you want to delete this holiday?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: 'Delete'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("DeleteHoliday", "Home")/' + holidayId,
+                        type: 'POST',
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire('Deleted!', 'Holiday has been deleted.', 'success');
+                                loadHolidays();
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+        
+        // Show create center modal
+        function showCreateCenterModal() {
+            $('#createCenterForm')[0].reset();
+            new bootstrap.Modal(document.getElementById('createCenterModal')).show();
+        }
+        
+        // Create center
+        function createCenter() {
+            const data = {
+                centerCode: $('#centerCode').val(),
+                centerName: $('#centerName').val(),
+                city: $('#centerCity').val(),
+                capacity: parseInt($('#centerCapacity').val()),
+                dailyQuota: parseInt($('#centerDailyQuota').val()),
+                contactPerson: $('#contactPerson').val(),
+                contactPhone: $('#contactPhone').val(),
+                email: $('#centerEmail').val(),
+                address: $('#centerAddress').val()
+            };
+            
+            if (!data.centerCode || !data.centerName || !data.city) {
+                Swal.fire('Error', 'Please fill all required fields', 'error');
+                return;
+            }
+            
+            $.ajax({
+                url: '@Url.Action("CreateCenter", "Home")',
+                type: 'POST',
+                data: data,
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Created!',
+                            text: 'Training center has been created successfully.',
+                            icon: 'success',
+                            timer: 2000
+                        });
+                        $('#createCenterModal').modal('hide');
+                        loadCenters();
+                        loadPendingCenters();
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                }
+            });
+        }
+        
+        // View center
+        function viewCenter(centerId) {
+            $.ajax({
+                url: '@Url.Action("GetCenterDetails", "Home")/' + centerId,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const center = response.data;
+                        
+                        $('#viewCenterContent').html(`
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Center Code:</strong> ${center.centerCode}</p>
+                                    <p><strong>Center Name:</strong> ${center.centerName}</p>
+                                    <p><strong>City:</strong> ${center.city}</p>
+                                    <p><strong>Address:</strong> ${center.address || 'N/A'}</p>
+                                    <p><strong>Daily Capacity:</strong> ${center.capacity}</p>
+                                    <p><strong>Daily Quota:</strong> ${center.dailyQuota}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Contact Person:</strong> ${center.contactPerson || 'N/A'}</p>
+                                    <p><strong>Contact Phone:</strong> ${center.contactPhone || 'N/A'}</p>
+                                    <p><strong>Email:</strong> ${center.email || 'N/A'}</p>
+                                    <p><strong>Status:</strong> 
+                                        ${center.isApproved ? '<span class="badge bg-success">Approved</span>' : '<span class="badge bg-warning">Pending</span>'}
+                                        ${center.isActive ? '<span class="badge bg-success ms-1">Active</span>' : '<span class="badge bg-danger ms-1">Inactive</span>'}
+                                    </p>
+                                    <p><strong>Created At:</strong> ${new Date(center.createdAt).toLocaleDateString()}</p>
+                                    ${center.approvedDate ? `<p><strong>Approved Date:</strong> ${new Date(center.approvedDate).toLocaleDateString()}</p>` : ''}
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="text-center p-3 bg-light rounded-3">
+                                        <h5 class="fw-bold text-primary">${center.totalAppointments || 0}</h5>
+                                        <small class="text-muted">Total Appointments</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center p-3 bg-light rounded-3">
+                                        <h5 class="fw-bold text-success">${center.successfulCandidates || 0}</h5>
+                                        <small class="text-muted">Successful Candidates</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="text-center p-3 bg-light rounded-3">
+                                        <h5 class="fw-bold text-info">${center.successRate || 0}%</h5>
+                                        <small class="text-muted">Success Rate</small>
+                                    </div>
+                                </div>
+                            </div>
+                        `);
+                        
+                        new bootstrap.Modal(document.getElementById('viewCenterModal')).show();
+                    }
+                }
+            });
+        }
+        
+        // Edit center
+        function editCenter(centerId) {
+            $.ajax({
+                url: '@Url.Action("GetCenterDetails", "Home")/' + centerId,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const center = response.data;
+                        
+                        $('#editCenterId').val(center.id);
+                        $('#editCenterCode').val(center.centerCode);
+                        $('#editCenterName').val(center.centerName);
+                        $('#editCenterCity').val(center.city);
+                        $('#editCenterCapacity').val(center.capacity);
+                        $('#editCenterDailyQuota').val(center.dailyQuota);
+                        $('#editContactPerson').val(center.contactPerson || '');
+                        $('#editContactPhone').val(center.contactPhone || '');
+                        $('#editCenterEmail').val(center.email || '');
+                        $('#editCenterAddress').val(center.address || '');
+                        $('#editCenterActive').prop('checked', center.isActive);
+                        
+                        new bootstrap.Modal(document.getElementById('editCenterModal')).show();
+                    }
+                }
+            });
+        }
+        
+        // Update center
+        function updateCenter() {
+            const centerId = $('#editCenterId').val();
+            
+            const data = {
+                centerCode: $('#editCenterCode').val(),
+                centerName: $('#editCenterName').val(),
+                city: $('#editCenterCity').val(),
+                capacity: parseInt($('#editCenterCapacity').val()),
+                dailyQuota: parseInt($('#editCenterDailyQuota').val()),
+                contactPerson: $('#editContactPerson').val(),
+                contactPhone: $('#editContactPhone').val(),
+                email: $('#editCenterEmail').val(),
+                address: $('#editCenterAddress').val(),
+                isActive: $('#editCenterActive').is(':checked')
+            };
+            
+            $.ajax({
+                url: '@Url.Action("UpdateCenter", "Home")/' + centerId,
+                type: 'POST',
+                data: data,
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Updated!',
+                            text: 'Training center has been updated successfully.',
+                            icon: 'success',
+                            timer: 2000
+                        });
+                        $('#editCenterModal').modal('hide');
+                        loadCenters();
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                }
+            });
+        }
+        
+        // Show disable modal
+        function showDisableModal(centerId, centerName) {
+            $('#disableCenterId').val(centerId);
+            $('#disableCenterForm')[0].reset();
+            new bootstrap.Modal(document.getElementById('disableCenterModal')).show();
+        }
+        
+        // Disable center
+        function disableCenter() {
+            const centerId = $('#disableCenterId').val();
+            const reason = $('#disableReason').val();
+            const comments = $('#disableComments').val();
+            
+            if (!reason) {
+                Swal.fire('Error', 'Please select a reason', 'error');
+                return;
+            }
+            
+            $.ajax({
+                url: '@Url.Action("DisableCenter", "Home")/' + centerId,
+                type: 'POST',
+                data: {
+                    reason: reason,
+                    comments: comments
+                },
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Disabled!',
+                            text: 'Training center has been disabled.',
+                            icon: 'success',
+                            timer: 2000
+                        });
+                        $('#disableCenterModal').modal('hide');
+                        loadCenters();
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                }
+            });
+        }
+        
+        // Approve center
+        function approveCenter(centerId) {
+            Swal.fire({
+                title: 'Approve Center?',
+                text: 'Are you sure you want to approve this training center?',
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                confirmButtonText: 'Yes, approve it'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("ApproveCenter", "Home")/' + centerId,
+                        type: 'POST',
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Approved!',
+                                    text: 'Training center has been approved.',
+                                    icon: 'success',
+                                    timer: 2000
+                                });
+                                loadCenters();
+                                loadPendingCenters();
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+        
+        // Reject center
+        function rejectCenter(centerId) {
+            Swal.fire({
+                title: 'Reject Center?',
+                text: 'Enter reason for rejection:',
+                input: 'textarea',
+                showCancelButton: true,
+                confirmButtonColor: '#dc3545',
+                confirmButtonText: 'Reject'
+            }).then((result) => {
+                if (result.isConfirmed && result.value) {
+                    $.ajax({
+                        url: '@Url.Action("RejectCenter", "Home")/' + centerId,
+                        type: 'POST',
+                        data: { reason: result.value },
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire('Rejected', 'Center has been rejected.', 'success');
+                                loadCenters();
+                                loadPendingCenters();
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+        
+        // Generate slots modal
+        function generateSlotsModal(centerId, centerName) {
+            $('#slotsCenterId').val(centerId);
+            $('#generateSlotsForm')[0].reset();
+            $('#startDate').attr('min', new Date().toISOString().split('T')[0]);
+            $('#endDate').attr('min', new Date().toISOString().split('T')[0]);
+            new bootstrap.Modal(document.getElementById('generateSlotsModal')).show();
+        }
+        
+        // Generate slots
+        function generateSlots() {
+            const centerId = $('#slotsCenterId').val();
+            const startDate = $('#startDate').val();
+            const endDate = $('#endDate').val();
+            
+            if (!startDate || !endDate) {
+                Swal.fire('Error', 'Please select start and end dates', 'error');
+                return;
+            }
+            
+            if (new Date(startDate) > new Date(endDate)) {
+                Swal.fire('Error', 'End date must be after start date', 'error');
+                return;
+            }
+            
+            $.ajax({
+                url: '@Url.Action("GenerateSlots", "Home")/' + centerId,
+                type: 'POST',
+                data: {
+                    startDate: startDate,
+                    endDate: endDate
+                },
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Generated!',
+                            text: response.message,
+                            icon: 'success',
+                            timer: 2000
+                        });
+                        $('#generateSlotsModal').modal('hide');
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                }
+            });
+        }
+    </script>
+    
+    <style>
+        .cursor-pointer {
+            cursor: pointer;
+        }
+        
+        .nav-tabs .nav-link {
+            color: #495057;
+            font-weight: 500;
+        }
+        
+        .nav-tabs .nav-link.active {
+            color: #0d6efd;
+            font-weight: 600;
+        }
+        
+        .table th {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .table td {
+            vertical-align: middle;
+        }
+        
+        .badge {
+            font-weight: 500;
+            padding: 0.5em 0.8em;
+        }
+        
+        .btn-group .btn {
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .modal-content {
+            border: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        
+        .list-group-item {
+            border: 1px solid rgba(0,0,0,0.05);
+            margin-bottom: 5px;
+            border-radius: 8px !important;
+        }
+    </style>
+}

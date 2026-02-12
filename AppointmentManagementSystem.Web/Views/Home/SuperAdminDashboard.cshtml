@@ -1,0 +1,886 @@
+﻿@*
+    AppointmentManagementSystem.Web/Views/Home/SuperAdminDashboard.cshtml
+    Enhanced version with dynamic data and charts
+*@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Super Admin Dashboard";
+    Layout = "_Layout";
+
+    var superAdminData = Model.SuperAdminData;
+    var pipeline = superAdminData?.PipelineStatus;
+    var paymentStatus = superAdminData?.PaymentStatus ?? new List<AppointmentManagementSystem.Core.Interfaces.PaymentStatusDto>();
+}
+
+<!-- Welcome Toast Notification -->
+<script>
+    $(document).ready(function() {
+        // Check if we have dynamic data
+        var totalUsers = @(superAdminData?.TotalUsers ?? 0);
+        var pendingApprovals = @(superAdminData?.PendingApprovalCenters ?? 0);
+        var ghostCandidates = @(superAdminData?.GhostCandidates ?? 0);
+
+        Swal.fire({
+            title: 'Welcome back, @(Model?.UserName ?? "Admin")!',
+            html: `
+                <div class="text-start">
+                    <p><strong>System Status:</strong></p>
+                    <p><i class="fas fa-users text-primary me-2"></i>Total Users: ${totalUsers}</p>
+                    <p><i class="fas fa-building text-warning me-2"></i>Pending Approvals: ${pendingApprovals}</p>
+                    <p><i class="fas fa-exclamation-triangle text-danger me-2"></i>Ghost Candidates: ${ghostCandidates}</p>
+                </div>
+            `,
+            icon: 'success',
+            confirmButtonColor: '#667eea',
+            confirmButtonText: 'View Dashboard',
+            timer: 5000,
+            timerProgressBar: true
+        });
+    });
+</script>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-primary">Total Users</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-primary">@(superAdminData?.TotalUsers ?? 0)</h2>
+                    </div>
+                    <div class="icon-shape bg-primary bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-users fa-2x text-primary"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-success">
+                        <i class="fas fa-arrow-up me-1"></i>@(superAdminData?.UserGrowth ?? 0)%
+                    </span>
+                    <span class="text-muted ms-2">vs last month</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-success">Total Centers</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-success">@(superAdminData?.TotalCenters ?? 0)</h2>
+                    </div>
+                    <div class="icon-shape bg-success bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-building fa-2x text-success"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-warning">
+                        <i class="fas fa-clock me-1"></i>@(superAdminData?.PendingApprovalCenters ?? 0) pending
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-info">Total Appointments</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-info">@(superAdminData?.TotalAppointments ?? 0)</h2>
+                    </div>
+                    <div class="icon-shape bg-info bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-calendar-check fa-2x text-info"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-info">
+                        <i class="fas fa-calendar-day me-1"></i>@(superAdminData?.TodayAppointments ?? 0) today
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-warning">Total Revenue</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-warning">PKR @(superAdminData?.TotalRevenue.ToString("N0") ?? "0")</h2>
+                    </div>
+                    <div class="icon-shape bg-warning bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-dollar-sign fa-2x text-warning"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-danger">
+                        <i class="fas fa-exclamation-triangle me-1"></i>Ghost: PKR @(superAdminData?.GhostRevenue.ToString("N0") ?? "0")
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <div class="d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold">
+                        <i class="fas fa-chart-line me-2 text-primary"></i>Appointment Trends
+                    </h5>
+                    <div class="btn-group">
+                        <button class="btn btn-sm btn-outline-primary active" onclick="loadChartData('week')">Week</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="loadChartData('month')">Month</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="loadChartData('year')">Year</button>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="appointmentChart" style="height: 300px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-chart-pie me-2 text-success"></i>Payment Methods
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="paymentChart" style="height: 250px;"></canvas>
+                <div class="mt-4">
+                    @foreach (var payment in paymentStatus)
+                    {
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span>
+                                <span class="badge bg-@(payment.Status == "Paid" ? "success" : payment.Status == "Pending" ? "warning" : "danger") rounded-pill me-2">
+                                    ●
+                                </span>
+                                @payment.Status
+                            </span>
+                            <span class="fw-bold">PKR @payment.TotalAmount.ToString("N0")</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pipeline Status -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-filter me-2 text-info"></i>Candidate Pipeline
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-2 text-center">
+                        <div class="pipeline-stage">
+                            <div class="pipeline-icon bg-primary bg-opacity-10 rounded-circle p-3 mx-auto mb-2" style="width: 60px; height: 60px;">
+                                <i class="fas fa-file-alt fa-2x text-primary"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Applied</h6>
+                            <h4 class="text-primary">@(pipeline?.Applied ?? 0)</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <div class="pipeline-stage">
+                            <div class="pipeline-icon bg-info bg-opacity-10 rounded-circle p-3 mx-auto mb-2" style="width: 60px; height: 60px;">
+                                <i class="fas fa-check-circle fa-2x text-info"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Allocated</h6>
+                            <h4 class="text-info">@(pipeline?.Allocated ?? 0)</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <div class="pipeline-stage">
+                            <div class="pipeline-icon bg-warning bg-opacity-10 rounded-circle p-3 mx-auto mb-2" style="width: 60px; height: 60px;">
+                                <i class="fas fa-video fa-2x text-warning"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">In Training</h6>
+                            <h4 class="text-warning">@(pipeline?.InTraining ?? 0)</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <div class="pipeline-stage">
+                            <div class="pipeline-icon bg-success bg-opacity-10 rounded-circle p-3 mx-auto mb-2" style="width: 60px; height: 60px;">
+                                <i class="fas fa-graduation-cap fa-2x text-success"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Completed</h6>
+                            <h4 class="text-success">@(pipeline?.Completed ?? 0)</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <div class="pipeline-stage">
+                            <div class="pipeline-icon bg-secondary bg-opacity-10 rounded-circle p-3 mx-auto mb-2" style="width: 60px; height: 60px;">
+                                <i class="fas fa-certificate fa-2x text-secondary"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Certified</h6>
+                            <h4 class="text-secondary">@(pipeline?.Certified ?? 0)</h4>
+                        </div>
+                    </div>
+                    <div class="col-md-2 text-center">
+                        <div class="pipeline-stage">
+                            <div class="pipeline-icon bg-danger bg-opacity-10 rounded-circle p-3 mx-auto mb-2" style="width: 60px; height: 60px;">
+                                <i class="fas fa-user-slash fa-2x text-danger"></i>
+                            </div>
+                            <h6 class="fw-bold mb-1">Ghost</h6>
+                            <h4 class="text-danger">@(superAdminData?.GhostCandidates ?? 0)</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-bolt me-2 text-warning"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-primary w-100 py-3" onclick="showCreateCenterModal()">
+                            <i class="fas fa-plus-circle fa-2x mb-2 d-block"></i>
+                            <span>Add Center</span>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-success w-100 py-3" onclick="showCreateModuleModal()">
+                            <i class="fas fa-video fa-2x mb-2 d-block"></i>
+                            <span>Add Training Module</span>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-info w-100 py-3" onclick="showAllocationConfigModal()">
+                            <i class="fas fa-sliders-h fa-2x mb-2 d-block"></i>
+                            <span>Allocation Rules</span>
+                        </button>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-outline-warning w-100 py-3" data-bs-toggle="modal" data-bs-target="#systemConfigModal">
+                            <i class="fas fa-cog fa-2x mb-2 d-block"></i>
+                            <span>System Config</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activities -->
+<div class="row g-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-history me-2 text-primary"></i>Recent Activities
+                </h5>
+                <a href="@Url.Action("AuditLogs", "Home")" class="btn btn-sm btn-outline-primary">
+                    View All Logs <i class="fas fa-arrow-right ms-2"></i>
+                </a>
+            </div>
+            <div class="card-body">
+                @if (Model.RecentActivities != null && Model.RecentActivities.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
+                            <thead class="bg-light">
+                                <tr>
+                                    <th class="border-0">Time</th>
+                                    <th class="border-0">User</th>
+                                    <th class="border-0">Action</th>
+                                    <th class="border-0">Details</th>
+                                    <th class="border-0">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var activity in Model.RecentActivities.Take(10))
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <i class="fas fa-clock text-muted me-2"></i>
+                                                <div>
+                                                    <div class="fw-small">@activity.Date.ToString("dd MMM")</div>
+                                                    <small class="text-muted">@activity.Date.ToString("HH:mm")</small>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="fw-medium">@activity.UserName</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill">
+                                                @activity.Title
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="text-muted">@activity.Details</span>
+                                        </td>
+                                        <td>
+                                            @{
+                                                var statusClass = activity.Status == "Success" || activity.Status == "Completed" ? "success" :
+                                                activity.Status == "Pending" ? "warning" :
+                                                activity.Status == "Failed" ? "danger" : "secondary";
+                                            }
+                                            <span class="badge bg-@statusClass bg-opacity-10 text-@statusClass px-3 py-2 rounded-pill">
+                                                @activity.Status
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="text-center py-5">
+                        <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                        <h6 class="text-muted">No recent activities found</h6>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Center Modal -->
+<div class="modal fade" id="createCenterModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-building me-2 text-primary"></i>Add Training Center
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="createCenterForm">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Center Code</label>
+                            <input type="text" class="form-control" name="CenterCode" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Center Name</label>
+                            <input type="text" class="form-control" name="CenterName" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">City</label>
+                            <select class="form-select" name="City" required>
+                                <option value="">Select City</option>
+                                <option value="Lahore">Lahore</option>
+                                <option value="Karachi">Karachi</option>
+                                <option value="Islamabad">Islamabad</option>
+                                <option value="Rawalpindi">Rawalpindi</option>
+                                <option value="Faisalabad">Faisalabad</option>
+                                <option value="Multan">Multan</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">Capacity</label>
+                            <input type="number" class="form-control" name="Capacity" value="50" min="1" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label fw-medium">Daily Quota</label>
+                            <input type="number" class="form-control" name="DailyQuota" value="25" min="1" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Contact Person</label>
+                            <input type="text" class="form-control" name="ContactPerson">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Contact Phone</label>
+                            <input type="text" class="form-control" name="ContactPhone">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Email</label>
+                        <input type="email" class="form-control" name="Email">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Address</label>
+                        <textarea class="form-control" name="Address" rows="2"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="saveCenterBtn">
+                    <i class="fas fa-save me-2"></i>Create Center
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Create Module Modal -->
+<div class="modal fade" id="createModuleModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-video me-2 text-success"></i>Add Training Module
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="createModuleForm">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Module Code</label>
+                            <input type="text" class="form-control" name="ModuleCode" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Title</label>
+                            <input type="text" class="form-control" name="Title" required>
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Duration (minutes)</label>
+                            <input type="number" class="form-control" name="DurationMinutes" value="30" min="5" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-medium">Content Type</label>
+                            <select class="form-select" name="ContentType" required>
+                                <option value="Video">Video</option>
+                                <option value="PDF">PDF</option>
+                                <option value="Slide">Slide</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="IsMandatory" id="isMandatoryCheck" checked>
+                            <label class="form-check-label" for="isMandatoryCheck">
+                                This is a mandatory module
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Description</label>
+                        <textarea class="form-control" name="Description" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Content URL</label>
+                        <input type="url" class="form-control" name="ContentUrl" placeholder="https://...">
+                        <div class="form-text">Or upload file below</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Upload File</label>
+                        <input type="file" class="form-control" name="ContentFile" id="moduleFile">
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="saveModuleBtn">
+                    <i class="fas fa-save me-2"></i>Create Module
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Allocation Config Modal -->
+<div class="modal fade" id="allocationConfigModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-sliders-h me-2 text-info"></i>Allocation Rules
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="allocationConfigForm">
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Allocation Algorithm</label>
+                        <select class="form-select" name="AllocationAlgorithm">
+                            <option value="balanced">Balanced (Equal Distribution)</option>
+                            <option value="capacity">Capacity Based</option>
+                            <option value="weighted">Weighted (Custom)</option>
+                        </select>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Max Retake Percentage</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" name="MaxRetakePercentage"
+                                   value="@(ViewBag.MaxRetakePercentage ?? 10)" min="0" max="100">
+                            <span class="input-group-text">%</span>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Prioritize First-Time Candidates</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="PrioritizeFirstTime" checked>
+                            <label class="form-check-label">Yes, give priority to first-time candidates</label>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Auto-Reallocation</label>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="AutoReallocate" checked>
+                            <label class="form-check-label">Automatically reallocate when centers reach capacity</label>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-info" id="saveAllocationBtn">
+                    <i class="fas fa-save me-2"></i>Save Rules
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Chart instances
+        var appointmentChart;
+        var paymentChart;
+
+        $(document).ready(function() {
+            // Initialize charts
+            initAppointmentChart();
+            initPaymentChart();
+
+            // Load initial data
+            loadChartData('week');
+        });
+
+        // Initialize Appointment Chart
+        function initAppointmentChart() {
+            var ctx = document.getElementById('appointmentChart').getContext('2d');
+            appointmentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: 'Appointments',
+                            data: [],
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Completed',
+                            data: [],
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            borderWidth: 2,
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0, 0, 0, 0.05)'
+                            }
+                        },
+                        x: {
+                            grid: {
+                                display: false
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize Payment Chart
+        function initPaymentChart() {
+            var ctx = document.getElementById('paymentChart').getContext('2d');
+            paymentChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['JazzCash', 'EasyPaisa', 'Bank Transfer'],
+                    datasets: [{
+                        data: [@(paymentStatus.FirstOrDefault(s => s.Status == "Paid")?.TotalAmount ?? 0)],
+                        backgroundColor: ['#667eea', '#28a745', '#ffc107'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Load chart data by period
+        function loadChartData(period) {
+            $.ajax({
+                url: '@Url.Action("GetChartData", "Home")',
+                type: 'GET',
+                data: { chartType: 'appointments_by_date', period: period },
+                success: function(response) {
+                    if (response.success && response.data) {
+                        var labels = response.data.map(d => d.Date);
+                        var totals = response.data.map(d => d.Total);
+                        var completed = response.data.map(d => d.Completed);
+
+                        appointmentChart.data.labels = labels;
+                        appointmentChart.data.datasets[0].data = totals;
+                        appointmentChart.data.datasets[1].data = completed;
+                        appointmentChart.update();
+                    }
+                }
+            });
+        }
+
+        // Show Create Center Modal
+        function showCreateCenterModal() {
+            $('#createCenterForm')[0].reset();
+            new bootstrap.Modal(document.getElementById('createCenterModal')).show();
+        }
+
+        // Save Center
+        $('#saveCenterBtn').click(function() {
+            var formData = $('#createCenterForm').serializeArray();
+            var data = {};
+            $.each(formData, function() {
+                data[this.name] = this.value;
+            });
+
+            $.ajax({
+                url: '@Url.Action("CreateCenter", "Home")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Success!',
+                            text: 'Training center created successfully',
+                            icon: 'success',
+                            confirmButtonColor: '#667eea',
+                            timer: 2000
+                        }).then(() => {
+                            $('#createCenterModal').modal('hide');
+                            location.reload();
+                        });
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error', 'Failed to create center', 'error');
+                }
+            });
+        });
+
+        // Show Create Module Modal
+        function showCreateModuleModal() {
+            $('#createModuleForm')[0].reset();
+            new bootstrap.Modal(document.getElementById('createModuleModal')).show();
+        }
+
+        // Save Module
+        $('#saveModuleBtn').click(function() {
+            var formData = new FormData(document.getElementById('createModuleForm'));
+
+            $.ajax({
+                url: '@Url.Action("CreateModule", "Home")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Success!',
+                            text: 'Training module created successfully',
+                            icon: 'success',
+                            confirmButtonColor: '#667eea',
+                            timer: 2000
+                        }).then(() => {
+                            $('#createModuleModal').modal('hide');
+                        });
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error', 'Failed to create module', 'error');
+                }
+            });
+        });
+
+        // Show Allocation Config Modal
+        function showAllocationConfigModal() {
+            new bootstrap.Modal(document.getElementById('allocationConfigModal')).show();
+        }
+
+        // Save Allocation Rules
+        $('#saveAllocationBtn').click(function() {
+            var formData = $('#allocationConfigForm').serializeArray();
+            var data = {};
+            $.each(formData, function() {
+                data[this.name] = this.value;
+            });
+
+            $.ajax({
+                url: '@Url.Action("UpdateAllocationRules", "Home")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Saved!',
+                            text: 'Allocation rules updated successfully',
+                            icon: 'success',
+                            confirmButtonColor: '#667eea',
+                            timer: 2000
+                        }).then(() => {
+                            $('#allocationConfigModal').modal('hide');
+                        });
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error', 'Failed to update allocation rules', 'error');
+                }
+            });
+        });
+
+        // System Config Modal - Save Config
+        $('#saveConfigBtn').click(function() {
+            var formData = $('#systemConfigForm').serializeArray();
+            var data = {};
+            $.each(formData, function() {
+                data[this.name] = this.value;
+            });
+
+            $.ajax({
+                url: '@Url.Action("SaveSystemConfig", "Home")',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(data),
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Saved!',
+                            text: 'System configuration updated successfully',
+                            icon: 'success',
+                            confirmButtonColor: '#667eea',
+                            timer: 2000
+                        }).then(() => {
+                            $('#systemConfigModal').modal('hide');
+                        });
+                    } else {
+                        Swal.fire('Error', response.message, 'error');
+                    }
+                },
+                error: function() {
+                    Swal.fire('Error', 'Failed to save configuration', 'error');
+                }
+            });
+        });
+
+        // Auto-refresh dashboard every 30 seconds
+        setInterval(function() {
+            if (!document.hidden) {
+                $.ajax({
+                    url: '@Url.Action("GetDashboardStats", "Home")',
+                    type: 'GET',
+                    success: function(response) {
+                        // Update stats without full page reload
+                        if (response.success) {
+                            // Update statistics cards
+                            // This would update the UI with new data
+                        }
+                    }
+                });
+            }
+        }, 30000);
+    </script>
+
+    <style>
+        .dashboard-card {
+            transition: all 0.3s ease;
+        }
+
+            .dashboard-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+            }
+
+        .icon-shape {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pipeline-stage {
+            padding: 15px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+            .pipeline-stage:hover {
+                background-color: rgba(0,0,0,0.02);
+            }
+
+        .pipeline-icon {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+}

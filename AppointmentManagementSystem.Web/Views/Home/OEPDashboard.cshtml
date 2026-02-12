@@ -1,0 +1,1182 @@
+﻿@*
+    AppointmentManagementSystem.Web/Views/Home/OEPDashboard.cshtml
+    Fully Dynamic OEP Dashboard with Real Data
+*@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "OEP Dashboard - Appointment Management System";
+    Layout = "_Layout";
+
+    var oepData = Model.OEPData;
+    var monthlyReports = oepData?.MonthlyReports ?? new List<AppointmentManagementSystem.Core.DTOs.MonthlyReportDto>();
+}
+
+<!-- Welcome Banner -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm" style="border-radius: 1rem; background: linear-gradient(135deg, #6c5ce7 0%, #a363d9 100%);">
+            <div class="card-body p-4 text-white">
+                <div class="row align-items-center">
+                    <div class="col-md-8">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-briefcase fa-2x me-3"></i>
+                            <div>
+                                <h2 class="fw-bold mb-1">@(oepData?.OrganizationName ?? "Overseas Employment Promoter")</h2>
+                                <p class="mb-0 opacity-75">
+                                    <i class="fas fa-id-card me-2"></i>License: @(oepData?.LicenseNumber ?? "N/A") |
+                                    <i class="fas fa-user me-2"></i>@(oepData?.ContactPerson ?? "Contact Person")
+                                </p>
+                            </div>
+                        </div>
+                        <p class="mt-3 mb-0">
+                            <i class="fas fa-calendar-alt me-2"></i>@DateTime.Now.ToString("dddd, MMMM dd, yyyy")
+                        </p>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <div class="btn-group">
+                            <button class="btn btn-light" onclick="showBulkUploadModal()">
+                                <i class="fas fa-file-upload me-2"></i>Bulk Upload
+                            </button>
+                            <button class="btn btn-light" onclick="showBulkBookingModal()">
+                                <i class="fas fa-calendar-plus me-2"></i>Bulk Book
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Key Statistics Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-primary">Total Candidates</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-primary">@(oepData?.TotalCandidates ?? 0)</h2>
+                    </div>
+                    <div class="icon-shape bg-primary bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-users fa-2x text-primary"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-warning">
+                        <i class="fas fa-clock me-1"></i>@(oepData?.PendingCandidates ?? 0) pending
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-success">Completed</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-success">@(oepData?.CompletedCandidates ?? 0)</h2>
+                    </div>
+                    <div class="icon-shape bg-success bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-check-circle fa-2x text-success"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-success">
+                        <i class="fas fa-trophy me-1"></i>@(oepData?.SuccessRate.ToString("F1") ?? "0")% success
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-info">Certified</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-info">@(oepData?.CertifiedCandidates ?? 0)</h2>
+                    </div>
+                    <div class="icon-shape bg-info bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-certificate fa-2x text-info"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-info">
+                        <i class="fas fa-arrow-up me-1"></i>@(oepData?.CertificationRate.ToString("F1") ?? "0")% certified
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6">
+        <div class="card dashboard-card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <span class="text-uppercase small fw-bold text-danger">Failed</span>
+                        <h2 class="display-6 fw-bold mt-2 mb-0 text-danger">@(oepData?.FailedCandidates ?? 0)</h2>
+                    </div>
+                    <div class="icon-shape bg-danger bg-opacity-10 p-3 rounded-circle">
+                        <i class="fas fa-times-circle fa-2x text-danger"></i>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <span class="text-danger">
+                        <i class="fas fa-exclamation-triangle me-1"></i>Requires attention
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Monthly Performance Chart & Status -->
+<div class="row g-4 mb-4">
+    <div class="col-xl-8">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-chart-bar me-2 text-primary"></i>Monthly Performance
+                </h5>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-outline-primary active" onclick="loadYearlyData(@DateTime.Now.Year)">@DateTime.Now.Year</button>
+                    <button class="btn btn-sm btn-outline-primary" onclick="loadYearlyData(@DateTime.Now.Year-1)">@(DateTime.Now.Year - 1)</button>
+                </div>
+            </div>
+            <div class="card-body">
+                <canvas id="monthlyPerformanceChart" style="height: 350px;"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-transparent border-0 pt-4 px-4">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-chart-pie me-2 text-success"></i>Candidate Status
+                </h5>
+            </div>
+            <div class="card-body">
+                <canvas id="candidateStatusChart" style="height: 200px;"></canvas>
+                <div class="mt-4">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="fas fa-circle text-success me-2"></i>Completed</span>
+                        <span class="fw-bold">@(oepData?.CompletedCandidates ?? 0)</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="fas fa-circle text-warning me-2"></i>Pending</span>
+                        <span class="fw-bold">@(oepData?.PendingCandidates ?? 0)</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span><i class="fas fa-circle text-info me-2"></i>Certified</span>
+                        <span class="fw-bold">@(oepData?.CertifiedCandidates ?? 0)</span>
+                    </div>
+                    <div class="d-flex justify-content-between">
+                        <span><i class="fas fa-circle text-danger me-2"></i>Failed</span>
+                        <span class="fw-bold">@(oepData?.FailedCandidates ?? 0)</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Candidate Management -->
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-user-tie me-2 text-warning"></i>Referred Candidates
+                </h5>
+                <div>
+                    <div class="btn-group me-2">
+                        <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                            <i class="fas fa-filter me-1"></i>Filter
+                        </button>
+                        <ul class="dropdown-menu">
+                            <li><a class="dropdown-item" href="#" onclick="filterCandidates('all')">All Candidates</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="filterCandidates('pending')">Pending</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="filterCandidates('completed')">Completed</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="filterCandidates('certified')">Certified</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="filterCandidates('failed')">Failed</a></li>
+                        </ul>
+                    </div>
+                    <button class="btn btn-sm btn-primary" onclick="exportCandidates()">
+                        <i class="fas fa-download me-1"></i>Export
+                    </button>
+                </div>
+            </div>
+            <div class="card-body">
+                <div id="candidatesTableContainer">
+                    <!-- Loaded via AJAX -->
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Certificates & Reports -->
+<div class="row g-4">
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-certificate me-2 text-success"></i>Recent Certificates
+                </h5>
+                <a href="@Url.Action("Certificates", "Home")" class="btn btn-sm btn-outline-success">View All</a>
+            </div>
+            <div class="card-body">
+                <div id="recentCertificatesList">
+                    <!-- Loaded via AJAX -->
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-success" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
+                <h5 class="mb-0 fw-bold">
+                    <i class="fas fa-file-alt me-2 text-info"></i>Weekly Report
+                </h5>
+                <button class="btn btn-sm btn-outline-info" onclick="downloadWeeklyReport()">
+                    <i class="fas fa-download me-1"></i>Download
+                </button>
+            </div>
+            <div class="card-body">
+                <div id="weeklyReportPreview">
+                    <!-- Loaded via AJAX -->
+                    <div class="text-center py-4">
+                        <div class="spinner-border text-info" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Upload Modal -->
+<div class="modal fade" id="bulkUploadModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-file-upload me-2 text-primary"></i>Bulk Upload Candidates
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    Download the Excel template, fill in candidate details, and upload the file.
+                </div>
+
+                <div class="text-center mb-4">
+                    <a href="@Url.Action("DownloadTemplate", "Home")" class="btn btn-outline-primary">
+                        <i class="fas fa-download me-2"></i>Download Template
+                    </a>
+                </div>
+
+                <form id="bulkUploadForm" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Upload Excel File</label>
+                        <input type="file" class="form-control" id="bulkUploadFile"
+                               accept=".xlsx,.xls,.csv" required>
+                        <div class="form-text">Supported formats: .xlsx, .xls, .csv (Max size: 10MB)</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Default City (Optional)</label>
+                        <select class="form-select" id="defaultCity">
+                            <option value="">Select default city</option>
+                            <option value="Lahore">Lahore</option>
+                            <option value="Karachi">Karachi</option>
+                            <option value="Islamabad">Islamabad</option>
+                            <option value="Rawalpindi">Rawalpindi</option>
+                            <option value="Faisalabad">Faisalabad</option>
+                            <option value="Multan">Multan</option>
+                        </select>
+                        <div class="form-text">If city is not specified in the file, this will be used.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="autoBookAppointments">
+                            <label class="form-check-label" for="autoBookAppointments">
+                                Automatically book appointments for uploaded candidates
+                            </label>
+                        </div>
+                    </div>
+                </form>
+
+                <div id="uploadProgress" class="d-none">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="fw-medium">Uploading...</span>
+                        <span class="text-muted" id="uploadProgressPercent">0%</span>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar progress-bar-striped progress-bar-animated"
+                             id="uploadProgressBar" style="width: 0%;"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" id="uploadBulkBtn">
+                    <i class="fas fa-upload me-2"></i>Upload & Process
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bulk Booking Modal -->
+<div class="modal fade" id="bulkBookingModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-calendar-plus me-2 text-success"></i>Bulk Book Appointments
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4">
+                <form id="bulkBookingForm">
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Select Candidates</label>
+                        <div id="candidateSelectionList">
+                            <!-- Loaded via AJAX -->
+                            <div class="text-center py-3">
+                                <div class="spinner-border text-success" role="status"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Preferred Date</label>
+                        <input type="date" class="form-control" id="preferredBookingDate"
+                               min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-medium">Preferred City</label>
+                        <select class="form-select" id="preferredCity" required>
+                            <option value="">Select City</option>
+                            <option value="Lahore">Lahore</option>
+                            <option value="Karachi">Karachi</option>
+                            <option value="Islamabad">Islamabad</option>
+                            <option value="Rawalpindi">Rawalpindi</option>
+                            <option value="Faisalabad">Faisalabad</option>
+                            <option value="Multan">Multan</option>
+                        </select>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmBulkBookingBtn">
+                    <i class="fas fa-calendar-check me-2"></i>Book Appointments
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- View Certificate Modal -->
+<div class="modal fade" id="viewCertificateModal" tabindex="-1">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-certificate me-2 text-success"></i>Certificate Details
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4" id="certificateViewContent">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="downloadCertificateBtn">
+                    <i class="fas fa-download me-2"></i>Download
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Upload Results Modal -->
+<div class="modal fade" id="uploadResultsModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header border-0 pt-4 px-4">
+                <h5 class="modal-title fw-bold">
+                    <i class="fas fa-file-alt me-2 text-info"></i>Upload Results
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body px-4" id="uploadResultsContent">
+                <!-- Dynamic content -->
+            </div>
+            <div class="modal-footer border-0 pb-4 px-4">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="downloadErrorReport()">
+                    <i class="fas fa-download me-2"></i>Download Error Report
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Global variables
+        let monthlyChart;
+        let statusChart;
+        let currentYear = @DateTime.Now.Year;
+
+        $(document).ready(function() {
+            // Initialize charts
+            initMonthlyChart();
+            initStatusChart();
+
+            // Load candidates
+            loadCandidates();
+
+            // Load certificates
+            loadRecentCertificates();
+
+            // Load weekly report
+            loadWeeklyReport();
+
+            // Load candidate list for bulk booking
+            loadCandidateSelectionList();
+
+            // Auto-refresh every 60 seconds
+            setInterval(function() {
+                if (!document.hidden) {
+                    loadCandidates();
+                    loadRecentCertificates();
+                }
+            }, 60000);
+        });
+
+        // Initialize Monthly Performance Chart
+        function initMonthlyChart() {
+            const ctx = document.getElementById('monthlyPerformanceChart').getContext('2d');
+
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const bookings = @Html.Raw(Json.Serialize(monthlyReports.Select(m => m.TotalBookings)));
+            const completed = @Html.Raw(Json.Serialize(monthlyReports.Select(m => m.Completed)));
+            const certified = @Html.Raw(Json.Serialize(monthlyReports.Select(m => m.Certified)));
+
+            monthlyChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Bookings',
+                            data: bookings,
+                            backgroundColor: 'rgba(52, 152, 219, 0.8)',
+                            borderColor: '#2980b9',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Completed',
+                            data: completed,
+                            backgroundColor: 'rgba(46, 204, 113, 0.8)',
+                            borderColor: '#27ae60',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Certified',
+                            data: certified,
+                            backgroundColor: 'rgba(155, 89, 182, 0.8)',
+                            borderColor: '#8e44ad',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize Candidate Status Chart
+        function initStatusChart() {
+            const ctx = document.getElementById('candidateStatusChart').getContext('2d');
+
+            statusChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Completed', 'Pending', 'Certified', 'Failed'],
+                    datasets: [{
+                        data: [
+                            @(oepData?.CompletedCandidates ?? 0),
+                            @(oepData?.PendingCandidates ?? 0),
+                            @(oepData?.CertifiedCandidates ?? 0),
+                            @(oepData?.FailedCandidates ?? 0)
+                        ],
+                        backgroundColor: ['#2ecc71', '#f39c12', '#9b59b6', '#e74c3c'],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    cutout: '70%'
+                }
+            });
+        }
+
+        // Load yearly data for chart
+        function loadYearlyData(year) {
+            currentYear = year;
+
+            $.ajax({
+                url: '@Url.Action("GetOEPYearlyData", "Home")',
+                type: 'GET',
+                data: { oepId: '@(oepData?.OEPId)', year: year },
+                success: function(response) {
+                    if (response.success) {
+                        monthlyChart.data.datasets[0].data = response.data.bookings;
+                        monthlyChart.data.datasets[1].data = response.data.completed;
+                        monthlyChart.data.datasets[2].data = response.data.certified;
+                        monthlyChart.update();
+
+                        // Update active button state
+                        $('.btn-group .btn').removeClass('active');
+                        $(`.btn-group .btn:contains('${year}')`).addClass('active');
+                    }
+                }
+            });
+        }
+
+        // Load candidates
+        function loadCandidates(status = 'all') {
+            $.ajax({
+                url: '@Url.Action("GetOEPCandidates", "Home")',
+                type: 'GET',
+                data: { oepId: '@(oepData?.OEPId)', status: status },
+                success: function(response) {
+                    if (response.success && response.data) {
+                        renderCandidates(response.data);
+                    }
+                }
+            });
+        }
+
+        // Render candidates table
+        function renderCandidates(candidates) {
+            if (!candidates || candidates.length === 0) {
+                $('#candidatesTableContainer').html(`
+                    <div class="text-center py-5">
+                        <i class="fas fa-users fa-4x text-muted mb-3"></i>
+                        <h6 class="text-muted">No candidates found</h6>
+                        <button class="btn btn-primary mt-3" onclick="showBulkUploadModal()">
+                            <i class="fas fa-upload me-2"></i>Upload Candidates
+                        </button>
+                    </div>
+                `);
+                return;
+            }
+
+            let html = `
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="bg-light">
+                            <tr>
+                                <th class="border-0">CNIC</th>
+                                <th class="border-0">Name</th>
+                                <th class="border-0">Contact</th>
+                                <th class="border-0">Appointment</th>
+                                <th class="border-0">Status</th>
+                                <th class="border-0">Certificate</th>
+                                <th class="border-0">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            $.each(candidates.slice(0, 10), function(index, candidate) {
+                const statusClass = candidate.status === 'Completed' ? 'success' :
+                                   candidate.status === 'Pending' ? 'warning' :
+                                   candidate.status === 'Certified' ? 'info' :
+                                   candidate.status === 'Failed' ? 'danger' : 'secondary';
+
+                html += `
+                    <tr>
+                        <td><span class="fw-medium">${candidate.cnic}</span></td>
+                        <td>${candidate.fullName}</td>
+                        <td>
+                            <div>${candidate.phoneNumber}</div>
+                            <small class="text-muted">${candidate.email || 'N/A'}</small>
+                        </td>
+                        <td>
+                            ${candidate.appointmentDate ?
+                                `<div>${new Date(candidate.appointmentDate).toLocaleDateString()}</div>
+                                 <small class="text-muted">${candidate.appointmentTime}</small>` :
+                                '<span class="text-muted">Not booked</span>'}
+                        </td>
+                        <td>
+                            <span class="badge bg-${statusClass}">${candidate.status}</span>
+                        </td>
+                        <td class="text-center">
+                            ${candidate.hasCertificate ?
+                                `<i class="fas fa-check-circle text-success"></i>` :
+                                `<i class="fas fa-times-circle text-muted"></i>`}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewCandidateDetails('${candidate.cnic}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                ${!candidate.appointmentDate ?
+                                    `<button class="btn btn-sm btn-outline-success" onclick="bookSingleAppointment('${candidate.cnic}')">
+                                        <i class="fas fa-calendar-plus"></i>
+                                     </button>` : ''}
+                                ${candidate.hasCertificate ?
+                                    `<button class="btn btn-sm btn-outline-info" onclick="viewCertificate('${candidate.certificateNumber}')">
+                                        <i class="fas fa-certificate"></i>
+                                     </button>` : ''}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            if (candidates.length > 10) {
+                html += `
+                    <div class="text-center mt-3">
+                        <a href="@Url.Action("Candidates", "Home")" class="btn btn-sm btn-link">
+                            View all ${candidates.length} candidates
+                        </a>
+                    </div>
+                `;
+            }
+
+            $('#candidatesTableContainer').html(html);
+        }
+
+        // Filter candidates
+        function filterCandidates(status) {
+            loadCandidates(status);
+
+            // Update active state in dropdown
+            $('.dropdown-item').removeClass('active');
+            $(`.dropdown-item:contains('${status}')`).addClass('active');
+        }
+
+        // Load recent certificates
+        function loadRecentCertificates() {
+            $.ajax({
+                url: '@Url.Action("GetOEPCertificates", "Home")',
+                type: 'GET',
+                data: { oepId: '@(oepData?.OEPId)' },
+                success: function(response) {
+                    if (response.success && response.data) {
+                        renderRecentCertificates(response.data);
+                    }
+                }
+            });
+        }
+
+        // Render recent certificates
+        function renderRecentCertificates(certificates) {
+            if (!certificates || certificates.length === 0) {
+                $('#recentCertificatesList').html(`
+                    <div class="text-center py-4">
+                        <i class="fas fa-certificate fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No certificates issued yet</p>
+                    </div>
+                `);
+                return;
+            }
+
+            let html = '<div class="list-group">';
+
+            $.each(certificates.slice(0, 5), function(index, cert) {
+                html += `
+                    <div class="list-group-item list-group-item-action">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1 fw-bold">${cert.userName}</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-id-card me-1"></i>${cert.userCNIC} |
+                                    <i class="fas fa-certificate me-1"></i>${cert.certificateNumber}
+                                </small>
+                                <div class="mt-1">
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>${new Date(cert.issueDate).toLocaleDateString()}
+                                    </small>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="badge bg-success me-2">${cert.status}</span>
+                                <button class="btn btn-sm btn-outline-primary" onclick="viewCertificate('${cert.certificateNumber}')">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            html += '</div>';
+
+            if (certificates.length > 5) {
+                html += `
+                    <div class="text-center mt-3">
+                        <a href="@Url.Action("Certificates", "Home")" class="btn btn-sm btn-link">
+                            View all ${certificates.length} certificates
+                        </a>
+                    </div>
+                `;
+            }
+
+            $('#recentCertificatesList').html(html);
+        }
+
+        // Load weekly report
+        function loadWeeklyReport() {
+            $.ajax({
+                url: '@Url.Action("GetOEPWeeklyReport", "Home")',
+                type: 'GET',
+                data: { oepId: '@(oepData?.OEPId)' },
+                success: function(response) {
+                    if (response.success) {
+                        $('#weeklyReportPreview').html(response.html);
+                    }
+                }
+            });
+        }
+
+        // Load candidate selection list for bulk booking
+        function loadCandidateSelectionList() {
+            $.ajax({
+                url: '@Url.Action("GetPendingCandidates", "Home")',
+                type: 'GET',
+                data: { oepId: '@(oepData?.OEPId)' },
+                success: function(response) {
+                    if (response.success && response.data && response.data.length > 0) {
+                        let html = '';
+
+                        $.each(response.data, function(index, candidate) {
+                            html += `
+                                <div class="form-check mb-2">
+                                    <input class="form-check-input candidate-check" type="checkbox"
+                                           value="${candidate.cnic}" id="candidate-${index}">
+                                    <label class="form-check-label" for="candidate-${index}">
+                                        <span class="fw-medium">${candidate.fullName}</span>
+                                        <small class="text-muted ms-2">${candidate.cnic} - ${candidate.phoneNumber}</small>
+                                    </label>
+                                </div>
+                            `;
+                        });
+
+                        $('#candidateSelectionList').html(html);
+                    } else {
+                        $('#candidateSelectionList').html(`
+                            <div class="text-center py-4">
+                                <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                                <p class="text-muted">All candidates have appointments booked</p>
+                            </div>
+                        `);
+                    }
+                }
+            });
+        }
+
+        // Show bulk upload modal
+        function showBulkUploadModal() {
+            $('#bulkUploadForm')[0].reset();
+            $('#uploadProgress').addClass('d-none');
+            $('#uploadProgressBar').css('width', '0%');
+            $('#uploadProgressPercent').text('0%');
+            new bootstrap.Modal(document.getElementById('bulkUploadModal')).show();
+        }
+
+        // Upload bulk candidates
+        $('#uploadBulkBtn').click(function() {
+            const file = $('#bulkUploadFile')[0].files[0];
+
+            if (!file) {
+                Swal.fire('Error', 'Please select a file to upload', 'error');
+                return;
+            }
+
+            // Show progress
+            $('#uploadProgress').removeClass('d-none');
+            $('#uploadBulkBtn').prop('disabled', true);
+
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('oepId', '@(oepData?.OEPId)');
+            formData.append('defaultCity', $('#defaultCity').val());
+            formData.append('autoBook', $('#autoBookAppointments').is(':checked'));
+
+            // Simulate progress (actual progress would come from server-sent events or WebSocket)
+            let progress = 0;
+            const interval = setInterval(function() {
+                progress += 10;
+                $('#uploadProgressBar').css('width', progress + '%');
+                $('#uploadProgressPercent').text(progress + '%');
+
+                if (progress >= 100) {
+                    clearInterval(interval);
+                }
+            }, 500);
+
+            $.ajax({
+                url: '@Url.Action("BulkUploadCandidates", "Home")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function(response) {
+                    clearInterval(interval);
+                    $('#uploadProgressBar').css('width', '100%');
+                    $('#uploadProgressPercent').text('100%');
+
+                    setTimeout(function() {
+                        $('#bulkUploadModal').modal('hide');
+
+                        if (response.success) {
+                            $('#uploadResultsContent').html(`
+                                <div class="text-center mb-4">
+                                    <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+                                    <h5 class="fw-bold">Upload Complete!</h5>
+                                </div>
+                                <div class="alert alert-success">
+                                    <p class="mb-2"><strong>Success:</strong> ${response.successCount} candidates</p>
+                                    <p class="mb-0"><strong>Errors:</strong> ${response.errorCount} candidates</p>
+                                </div>
+                                ${response.errorReport ?
+                                    `<div class="mt-3">
+                                        <p class="fw-medium">Error Details:</p>
+                                        <pre class="bg-light p-3 rounded" style="max-height: 200px; overflow-y: auto;">${response.errorReport}</pre>
+                                    </div>` : ''}
+                            `);
+
+                            new bootstrap.Modal(document.getElementById('uploadResultsModal')).show();
+
+                            // Refresh data
+                            loadCandidates();
+                        } else {
+                            Swal.fire('Error', response.message, 'error');
+                        }
+                    }, 500);
+                },
+                error: function() {
+                    clearInterval(interval);
+                    $('#uploadProgress').addClass('d-none');
+                    $('#uploadBulkBtn').prop('disabled', false);
+                    Swal.fire('Error', 'Failed to upload file', 'error');
+                }
+            });
+        });
+
+        // Show bulk booking modal
+        function showBulkBookingModal() {
+            loadCandidateSelectionList();
+            $('#bulkBookingForm')[0].reset();
+            new bootstrap.Modal(document.getElementById('bulkBookingModal')).show();
+        }
+
+        // Confirm bulk booking
+        $('#confirmBulkBookingBtn').click(function() {
+            const selectedCandidates = [];
+            $('.candidate-check:checked').each(function() {
+                selectedCandidates.push($(this).val());
+            });
+
+            const preferredDate = $('#preferredBookingDate').val();
+            const preferredCity = $('#preferredCity').val();
+
+            if (selectedCandidates.length === 0) {
+                Swal.fire('Error', 'Please select at least one candidate', 'error');
+                return;
+            }
+
+            if (!preferredDate) {
+                Swal.fire('Error', 'Please select a preferred date', 'error');
+                return;
+            }
+
+            if (!preferredCity) {
+                Swal.fire('Error', 'Please select a preferred city', 'error');
+                return;
+            }
+
+            Swal.fire({
+                title: 'Confirm Bulk Booking',
+                html: `
+                    <p>You are about to book appointments for:</p>
+                    <p class="fw-bold">${selectedCandidates.length} candidates</p>
+                    <p>Date: ${new Date(preferredDate).toLocaleDateString()}</p>
+                    <p>City: ${preferredCity}</p>
+                `,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                confirmButtonText: 'Confirm Booking'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    $.ajax({
+                        url: '@Url.Action("BulkBookAppointments", "Home")',
+                        type: 'POST',
+                        data: {
+                            oepId: '@(oepData?.OEPId)',
+                            candidateCNICs: selectedCandidates,
+                            preferredDate: preferredDate,
+                            preferredCity: preferredCity
+                        },
+                        traditional: true,
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Booked!',
+                                    text: `Successfully booked ${response.bookedCount} appointments.`,
+                                    icon: 'success',
+                                    timer: 2000
+                                });
+                                $('#bulkBookingModal').modal('hide');
+                                loadCandidates();
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        });
+
+        // View certificate
+        function viewCertificate(certificateNumber) {
+            $.ajax({
+                url: '@Url.Action("GetCertificate", "Home")/' + certificateNumber,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        const cert = response.data;
+
+                        $('#certificateViewContent').html(`
+                            <div class="text-center mb-4">
+                                <i class="fas fa-certificate fa-4x text-warning mb-3"></i>
+                                <h4 class="fw-bold">Certificate of Completion</h4>
+                            </div>
+                            <div class="row mb-3">
+                                <div class="col-md-6">
+                                    <p><strong>Certificate #:</strong> ${cert.certificateNumber}</p>
+                                    <p><strong>Issued To:</strong> ${cert.userName}</p>
+                                    <p><strong>CNIC:</strong> ${cert.userCNIC}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Training Center:</strong> ${cert.trainingCenterName}</p>
+                                    <p><strong>Issue Date:</strong> ${new Date(cert.issueDate).toLocaleDateString()}</p>
+                                    <p><strong>Expiry Date:</strong> ${cert.expiryDate ? new Date(cert.expiryDate).toLocaleDateString() : 'N/A'}</p>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <img src="${cert.qrCodeUrl}" alt="QR Code" style="width: 150px; height: 150px;">
+                                <p class="mt-2"><small class="text-muted">Scan to verify</small></p>
+                            </div>
+                        `);
+
+                        $('#downloadCertificateBtn').data('certificateNumber', certificateNumber);
+                        new bootstrap.Modal(document.getElementById('viewCertificateModal')).show();
+                    }
+                }
+            });
+        }
+
+        // Download certificate
+        $('#downloadCertificateBtn').click(function() {
+            const certificateNumber = $(this).data('certificateNumber');
+            window.open('@Url.Action("DownloadCertificate", "Home")/' + certificateNumber, '_blank');
+        });
+
+        // Export candidates
+        function exportCandidates() {
+            window.location.href = '@Url.Action("ExportCandidates", "Home")?oepId=' + '@(oepData?.OEPId)';
+        }
+
+        // Download weekly report
+        function downloadWeeklyReport() {
+            window.location.href = '@Url.Action("DownloadWeeklyReport", "Home")?oepId=' + '@(oepData?.OEPId)';
+        }
+
+        // Download error report
+        function downloadErrorReport() {
+            // Implementation depends on your error report generation
+            window.location.href = '@Url.Action("DownloadErrorReport", "Home")';
+        }
+
+        // View candidate details
+        function viewCandidateDetails(cnic) {
+            $.ajax({
+                url: '@Url.Action("GetCandidateDetails", "Home")/' + cnic,
+                type: 'GET',
+                success: function(response) {
+                    if (response.success) {
+                        Swal.fire({
+                            title: 'Candidate Details',
+                            html: response.html,
+                            icon: 'info',
+                            width: '600px'
+                        });
+                    }
+                }
+            });
+        }
+
+        // Book single appointment
+        function bookSingleAppointment(cnic) {
+            Swal.fire({
+                title: 'Book Appointment',
+                html: `
+                    <div class="text-start">
+                        <div class="mb-3">
+                            <label class="form-label">Preferred Date</label>
+                            <input type="date" id="singleBookingDate" class="form-control"
+                                   min="@DateTime.Now.AddDays(1).ToString("yyyy-MM-dd")">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Preferred City</label>
+                            <select id="singleBookingCity" class="form-select">
+                                <option value="Lahore">Lahore</option>
+                                <option value="Karachi">Karachi</option>
+                                <option value="Islamabad">Islamabad</option>
+                                <option value="Rawalpindi">Rawalpindi</option>
+                                <option value="Faisalabad">Faisalabad</option>
+                                <option value="Multan">Multan</option>
+                            </select>
+                        </div>
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonColor: '#28a745',
+                confirmButtonText: 'Book Now'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const date = $('#singleBookingDate').val();
+                    const city = $('#singleBookingCity').val();
+
+                    if (!date) {
+                        Swal.fire('Error', 'Please select a date', 'error');
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '@Url.Action("BookAppointment", "Home")',
+                        type: 'POST',
+                        data: {
+                            cnic: cnic,
+                            preferredDate: date,
+                            preferredCity: city,
+                            oepId: '@(oepData?.OEPId)'
+                        },
+                        success: function(response) {
+                            if (response.success) {
+                                Swal.fire({
+                                    title: 'Booked!',
+                                    text: 'Appointment booked successfully.',
+                                    icon: 'success',
+                                    timer: 2000
+                                });
+                                loadCandidates();
+                            } else {
+                                Swal.fire('Error', response.message, 'error');
+                            }
+                        }
+                    });
+                }
+            });
+        }
+    </script>
+
+    <style>
+        .dashboard-card {
+            transition: all 0.3s ease;
+        }
+
+            .dashboard-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+            }
+
+        .icon-shape {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Custom scrollbar for pre element */
+        pre {
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            scrollbar-width: thin;
+        }
+
+            pre::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            pre::-webkit-scrollbar-track {
+                background: #f1f1f1;
+            }
+
+            pre::-webkit-scrollbar-thumb {
+                background: #c1c1c1;
+                border-radius: 3px;
+            }
+    </style>
+}
